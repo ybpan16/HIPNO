@@ -3966,7 +3966,7 @@ if __name__ == "__main__":
         raise RuntimeError("Data preparation tasks are not part of training_v4.py.")
 
     from torch.utils.data import DataLoader
-    from dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
+    from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
 
     TRAIN_MODE = resolve_train_mode()
     DEVICE = get_device()

@@ -1,1 +1,0 @@
-"""HIPNO model definitions."""

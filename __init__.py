@@ -1,1 +1,0 @@
-"""HIPNO source package."""
