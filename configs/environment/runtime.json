@@ -1,0 +1,22 @@
+{
+  "snapshot_date": "2026-07-19",
+  "python_version": "3.12.3 (main, Mar  3 2026, 12:15:18) [GCC 13.3.0]",
+  "machine": "aarch64",
+  "platform": "Linux-6.17.0-1018-nvidia-aarch64-with-glibc2.39",
+  "pytorch": {
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "cudnn_version": 92100,
+    "devices": [
+      {
+        "compute_capability": "12.1",
+        "index": 0,
+        "multi_processor_count": 48,
+        "name": "NVIDIA GB10",
+        "total_memory_bytes": 130596077568
+      }
+    ],
+    "torch_cuda_version": "13.2",
+    "torch_version": "2.12.0a0+0291f960b6.nv26.04.48445190"
+  }
+}
