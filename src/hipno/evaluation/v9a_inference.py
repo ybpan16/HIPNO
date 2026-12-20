@@ -11,7 +11,7 @@ from typing import Any, Collection
 import numpy as np
 import torch
 
-import training_v9_tauA as v9a
+from hipno.models import training_v9_tauA as v9a
 
 
 TAU_CHECKPOINT_ARCHITECTURE = "training_v9_tau_slow_wk_routed"

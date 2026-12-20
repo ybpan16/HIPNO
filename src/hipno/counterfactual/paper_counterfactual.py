@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from paper_eval_shared import add_bootstrap_arguments, add_stage_argument, run_counterfactual
+from hipno.evaluation.paper_eval_shared import add_bootstrap_arguments, add_stage_argument, run_counterfactual
 
 
 def parse_args() -> argparse.Namespace:

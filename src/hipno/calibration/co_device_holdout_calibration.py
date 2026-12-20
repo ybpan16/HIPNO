@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
 
-from co_calibration import (
+from hipno.calibration.co_calibration import (
     BASE_FEATURES,
     CO_REF_COL,
     EHR_FEATURES,

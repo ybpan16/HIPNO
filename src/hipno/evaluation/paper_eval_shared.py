@@ -763,8 +763,8 @@ def _evaluation_namespace(
 
 
 def run_abp_reconstruction(args: argparse.Namespace) -> None:
-    import bootstrap_abp_tau_metrics
-    import evaluate_v9_tau
+    from hipno.evaluation import bootstrap_abp_tau_metrics
+    from hipno.evaluation import evaluate_v9_tau
 
     _validate_bootstrap_protocol(args)
     root = args.out_dir.expanduser().resolve()
@@ -797,8 +797,8 @@ def run_abp_reconstruction(args: argparse.Namespace) -> None:
 
 
 def run_tau_validation(args: argparse.Namespace) -> None:
-    import bootstrap_abp_tau_metrics
-    import evaluate_v9_tau
+    from hipno.evaluation import bootstrap_abp_tau_metrics
+    from hipno.evaluation import evaluate_v9_tau
 
     _validate_bootstrap_protocol(args)
     root = args.out_dir.expanduser().resolve()
@@ -831,8 +831,8 @@ def run_tau_validation(args: argparse.Namespace) -> None:
 
 
 def run_counterfactual(args: argparse.Namespace) -> None:
-    import bootstrap_counterfactual_metrics
-    import counterfactual_v9_drug_motivated
+    from hipno.counterfactual import bootstrap_counterfactual_metrics
+    from hipno.counterfactual import counterfactual_v9_drug_motivated
 
     _validate_bootstrap_protocol(args)
     root = args.out_dir.expanduser().resolve()

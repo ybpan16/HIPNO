@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from patient_cluster_bootstrap_metrics import (
+from hipno.evaluation.patient_cluster_bootstrap_metrics import (
     bootstrap_cluster_means,
     clean_subjects,
     require_columns,

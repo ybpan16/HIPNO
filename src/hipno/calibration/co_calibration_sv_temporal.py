@@ -24,7 +24,7 @@ from typing import Any, Iterable
 import numpy as np
 import pandas as pd
 
-from co_calibration import (
+from hipno.calibration.co_calibration import (
     CO_REF_COL,
     KEY_COLUMNS,
     MATCHED_HR_METHOD_ID,

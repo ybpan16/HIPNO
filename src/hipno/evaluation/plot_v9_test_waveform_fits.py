@@ -14,10 +14,10 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-import evaluate_v9_tau as ev9
-import training_v9_core as v9c
-import training_v9_tau as v9tau
-from dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
+from hipno.evaluation import evaluate_v9_tau as ev9
+from hipno.models import training_v9_core as v9c
+from hipno.models import training_v9_tau as v9tau
+from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
 
 
 def parse_args() -> argparse.Namespace:

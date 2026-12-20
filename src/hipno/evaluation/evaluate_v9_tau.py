@@ -15,10 +15,10 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-import training_v9_core as v9c
-import training_v9_tauA as v9a
-from dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
-from v9a_inference import (
+from hipno.models import training_v9_core as v9c
+from hipno.models import training_v9_tauA as v9a
+from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
+from hipno.evaluation.v9a_inference import (
     TAU_CHECKPOINT_ARCHITECTURE,
     TAU_CHECKPOINT_VARIANT,
     load_checkpoint_state as _load_checkpoint_state,

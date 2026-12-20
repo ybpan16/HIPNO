@@ -156,9 +156,13 @@ class EvaluationTests(unittest.TestCase):
     def test_runner_plan_never_creates_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); meta=root/'meta'; meta.mkdir()
-            for name in ['evaluate_v9_tau.py','attach_vitaldb_co_labels.py','co_calibration.py',
-                         'training_v9_core.py','training_v9_tauA.py','dataset_vitaldb4.py','v9a_inference.py']:
-                (root/name).write_text('# paper_co_abcde_v1\n')
+            package = root / 'src' / 'hipno'
+            for name in ['evaluation/evaluate_v9_tau.py', 'data/attach_vitaldb_co_labels.py',
+                         'calibration/co_calibration.py', 'models/training_v9_core.py',
+                         'models/training_v9_tauA.py', 'data/dataset_vitaldb4.py', 'evaluation/v9a_inference.py']:
+                path = package / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('# paper_co_abcde_v1\n')
             for s in ['training','validation','testing']:
                 (meta/(s+'_meta.csv')).write_text('header\n')
             (root/'ckpt.pt').write_text('not_loaded_in_plan_mode')

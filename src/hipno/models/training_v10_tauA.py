@@ -14,8 +14,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 from tqdm import tqdm
 
-import training_v10_core as v10c
-from dataset_vitaldb4 import (
+from hipno.models import training_v10_core as v10c
+from hipno.data.dataset_vitaldb4 import (
     TauDecayTargetConfig,
     _detect_dicrotic_notch_index,
 )

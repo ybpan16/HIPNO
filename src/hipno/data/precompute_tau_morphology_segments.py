@@ -13,9 +13,9 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-import training_v10_core as v10c
-from dataset_vitaldb4 import MaterializedVitalDBWaveformDataset, TauDecayTargetConfig
-from training_v10_tauA import (
+from hipno.models import training_v10_core as v10c
+from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset, TauDecayTargetConfig
+from hipno.models.training_v10_tauA import (
     TAU_MAX_SEC,
     TAU_MIN_SEC,
     _batch_window_value,

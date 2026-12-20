@@ -143,7 +143,7 @@ def _truthy(value: Any) -> bool:
 
 
 def _load_vital_qc_module():
-    import dataset_vitaldb3 as qc
+    from hipno.data import dataset_vitaldb3 as qc
 
     return qc
 

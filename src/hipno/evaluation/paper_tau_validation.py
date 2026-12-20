@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 
-from paper_eval_shared import add_v9_inference_arguments, run_tau_validation
+from hipno.evaluation.paper_eval_shared import add_v9_inference_arguments, run_tau_validation
 
 
 def parse_args() -> argparse.Namespace:

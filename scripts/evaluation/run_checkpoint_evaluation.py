@@ -16,6 +16,34 @@ import sys
 from evaluate_exports import json_write, require, sha256
 
 
+CHECKPOINTS = {
+    "full_seed42": (42, "runs/full_seed_42/run_seed_42_v9_A_nibp_fold_00_rerun_seed0_best.pt"),
+    **{f"full_seed{i}": (i, f"runs/full_seeds_05/run_seed_{i:02d}_v9_A_fold000_full_best.pt")
+       for i in range(6)},
+    "no_direct_tau_seed42": (
+        42, "runs/no_direct_tau_loss_seed/run_seed_42_v9_A_nibp_fold_00_no_direct_tau_seed42_job1591_best.pt"),
+    "no_distillation_seed42": (
+        42, "runs/no_distillation_loss_seed/run_seed_42_v9_A_nibp_fold_00_no_distillation_seed42_job1590_best.pt"),
+    "no_nibp_loss_seed42": (
+        42, "runs/no_nibp_loss_seed/run_seed_42_v9_A_nibp_fold_00_no_nibp_loss_job1582_best.pt"),
+}
+
+
+def resolve_checkpoint(args):
+    if args.run_id not in CHECKPOINTS:
+        require(args.checkpoint is not None and args.expected_seed is not None,
+                "Custom run IDs require both --checkpoint and --expected-seed")
+        return args.checkpoint.resolve(), args.expected_seed
+
+    seed, relative_path = CHECKPOINTS[args.run_id]
+    checkpoint = (args.project / relative_path).resolve()
+    require(args.checkpoint is None or args.checkpoint.resolve() == checkpoint,
+            f"--checkpoint does not match {args.run_id}: expected {checkpoint}")
+    require(args.expected_seed is None or args.expected_seed == seed,
+            f"--expected-seed does not match {args.run_id}: expected {seed}")
+    return checkpoint, seed
+
+
 def plan(args):
     project, out = args.project.resolve(), args.out.resolve()
     checkpoint, meta, ehr = args.checkpoint.resolve(), args.meta_dir.resolve(), args.ehr_csv.resolve()
@@ -23,10 +51,11 @@ def plan(args):
     require(args.batch_size > 0 and args.num_workers >= 0, "Invalid loader settings")
     require(args.bootstrap >= 2, "Need at least two bootstrap replicates")
     require(args.device == "cuda" or args.amp == 0, "CPU/MPS inference requires --amp 0")
-    scripts = [project / n for n in ["evaluate_v9_tau.py", "attach_vitaldb_co_labels.py", "co_calibration.py"]]
-    # Explicitly check the root-module implementation and its direct local imports.
-    dependencies = [project / n for n in ["training_v9_core.py", "training_v9_tauA.py",
-                                           "dataset_vitaldb4.py", "v9a_inference.py"]]
+    package = project / "src" / "hipno"
+    scripts = [package / "evaluation/evaluate_v9_tau.py", package / "data/attach_vitaldb_co_labels.py",
+               package / "calibration/co_calibration.py"]
+    dependencies = [package / "models/training_v9_core.py", package / "models/training_v9_tauA.py",
+                    package / "data/dataset_vitaldb4.py", package / "evaluation/v9a_inference.py"]
     inputs = [checkpoint, ehr] + [meta / (s + "_meta.csv") for s in
                                  ["training", "validation", "testing"]]
     for p in scripts + dependencies + inputs:
@@ -64,13 +93,16 @@ def plan(args):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--project", type=Path, required=True)
-    p.add_argument("--checkpoint", type=Path, required=True)
+    p.add_argument("--project", type=Path, default=Path(__file__).resolve().parents[2],
+                   help="HIPNO repository root (default: this checkout)")
+    p.add_argument("--checkpoint", type=Path, help="Manual checkpoint path for a custom run ID")
     p.add_argument("--meta-dir", type=Path, required=True)
     p.add_argument("--ehr-csv", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--run-id", required=True)
-    p.add_argument("--expected-seed", type=int, required=True)
+    p.add_argument("--run-id", required=True,
+                   help="Packaged run ID (" + ", ".join(CHECKPOINTS) +
+                        ") or a custom ID with --checkpoint and --expected-seed")
+    p.add_argument("--expected-seed", type=int, help="Required for custom run IDs")
     p.add_argument("--state", choices=["ema", "model"], default="ema")
     p.add_argument("--device", choices=["cuda", "cpu", "mps"], default="cuda")
     p.add_argument("--dt-units", choices=["seconds", "hz"], required=True)
@@ -83,6 +115,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     import re
     require(re.fullmatch(r"[A-Za-z0-9_-]+", args.run_id) is not None, "Unsafe run id")
+    args.checkpoint, args.expected_seed = resolve_checkpoint(args)
     commands, code, inputs = plan(args)
     for i, cmd in enumerate(commands, 1):
         print(f"STEP {i}: {shlex.join(cmd)}", flush=True)
@@ -100,11 +133,9 @@ def main(argv=None):
     del checkpoint
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "co_labels").mkdir()
-    # Hash all root Python modules, including helpers used by the upstream code.
-    # This records the implementation actually present; it does not certify that
-    # the source equals the version used to train a historical checkpoint.
-    code = sorted(set(code) | set(args.project.glob("*.py")) |
-                  set(Path(__file__).parent.glob("*.py")))
+    # Record the packaged modules and the two evaluation entry files.
+    runner = Path(__file__).resolve()
+    code = sorted(set(code) | {runner, runner.with_name("evaluate_exports.py")})
     manifest = {"status": "running", "checkpoint_metadata": metadata, "commands": commands,
         "inputs": [{"path": str(f.resolve()), "sha256": sha256(f)} for f in inputs],
         "code": [{"path": str(f.resolve()), "sha256": sha256(f)} for f in code],
@@ -120,6 +151,10 @@ def main(argv=None):
             co_csv=f"co/{split}_calibrated_window_predictions.csv"))
     json_write(args.out / "runs.json", dict(runs=runs, comparisons=[], seed_groups=[]))
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    src = str(args.project.resolve() / "src")
+    pythonpath = env.get("PYTHONPATH", "")
+    if pythonpath.partition(os.pathsep)[0] != src:
+        env["PYTHONPATH"] = src + os.pathsep + pythonpath if pythonpath else src
     try:
         for i, command in enumerate(commands, 1):
             print(f"RUNNING STEP {i}/{len(commands)}", flush=True)

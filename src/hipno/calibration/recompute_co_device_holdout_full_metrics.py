@@ -18,8 +18,8 @@ from typing import Any
 
 import pandas as pd
 
-from co_calibration import CO_REF_COL
-from co_device_holdout_calibration import (
+from hipno.calibration.co_calibration import CO_REF_COL
+from hipno.calibration.co_device_holdout_calibration import (
     MODEL_ORDER,
     _cluster_bootstrap,
     _json_value,

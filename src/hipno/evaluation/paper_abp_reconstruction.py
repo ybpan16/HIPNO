@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 
-from paper_eval_shared import add_v9_inference_arguments, run_abp_reconstruction
+from hipno.evaluation.paper_eval_shared import add_v9_inference_arguments, run_abp_reconstruction
 
 
 def parse_args() -> argparse.Namespace:

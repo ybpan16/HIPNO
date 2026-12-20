@@ -23,7 +23,7 @@ from typing import Any, Iterable
 import numpy as np
 import pandas as pd
 
-from paper_eval_shared import (
+from hipno.evaluation.paper_eval_shared import (
     add_bootstrap_arguments,
     add_stage_argument,
     as_bool,

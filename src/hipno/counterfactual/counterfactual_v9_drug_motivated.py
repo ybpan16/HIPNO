@@ -17,9 +17,9 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-import training_v9_core as v9c
-import training_v9_tauA as v9a
-from co_calibration import (
+from hipno.models import training_v9_core as v9c
+from hipno.models import training_v9_tauA as v9a
+from hipno.calibration.co_calibration import (
     calibrated_prediction_payload_sha256 as _calibrated_prediction_payload_sha256,
     CO_CALIBRATION_PROTOCOL_ID,
     CROSS_SPLIT_LINEAGE_COLUMNS as CO_CROSS_SPLIT_LINEAGE_COLUMNS,
@@ -32,7 +32,7 @@ from co_calibration import (
     PATIENT_HUBER_MODELS as CO_PATIENT_HUBER_MODELS,
     SHARED_COHORT_FEATURES as CO_SHARED_COHORT_FEATURES,
 )
-from counterfactual_v9_protocol import (
+from hipno.counterfactual.counterfactual_v9_protocol import (
     EXPECTED_DIRECTION_COLUMNS,
     PAPER_CO_PRED_COLUMN,
     PAPER_SCENARIO_COUNT,
@@ -40,8 +40,8 @@ from counterfactual_v9_protocol import (
     PROTOCOL_ID,
     paper_scenarios as _paper_scenarios,
 )
-from dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
-from v9a_inference import (
+from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
+from hipno.evaluation.v9a_inference import (
     TAU_CHECKPOINT_ARCHITECTURE as _TAU_CHECKPOINT_ARCHITECTURE,
     TAU_CHECKPOINT_VARIANT as _TAU_CHECKPOINT_VARIANT,
     as_list as _as_list,

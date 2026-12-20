@@ -13,7 +13,7 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from dataset_vitaldb4 import (
+from hipno.data.dataset_vitaldb4 import (
     MaterializedVitalDBWaveformDataset,
     TauDecayTargetConfig,
     _detect_dicrotic_notch_index,

@@ -14,7 +14,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from tqdm import tqdm
 
-import training_v9_core as v9c
+from hipno.models import training_v9_core as v9c
 
 
 PRESSURE_NORM_SBP_CENTER = 120.0

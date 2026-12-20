@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
-from dataset_vitaldb4 import (
+from hipno.data.dataset_vitaldb4 import (
     VitalWindowCriteria,
     match_ecg_to_abp_peaks,
     validate_abp_window,

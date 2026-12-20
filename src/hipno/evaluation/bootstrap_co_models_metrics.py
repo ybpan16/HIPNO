@@ -12,8 +12,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from analyze_co_validation_robustness_trend import _prepare_df, _trend_pairs
-from patient_cluster_bootstrap_metrics import (
+from hipno.calibration.analyze_co_validation_robustness_trend import _prepare_df, _trend_pairs
+from hipno.evaluation.patient_cluster_bootstrap_metrics import (
     adjacent_pairs,
     bootstrap_agreement,
     bootstrap_trend,
