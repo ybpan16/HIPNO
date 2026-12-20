@@ -1,0 +1,10 @@
+task,split,windows,patients,verification
+ABP reconstruction,Training,225058,1478,Recounted from saved per-window evaluation results.
+ABP reconstruction,Validation,61974,495,Recounted from saved per-window evaluation results.
+ABP reconstruction,Test,59239,498,Recounted from saved per-window evaluation results.
+Time constant,Training,122398,1427,Recounted from saved per-window evaluation results.
+Time constant,Validation,37888,474,Recounted from saved per-window evaluation results.
+Time constant,Test,34869,475,Recounted from saved per-window evaluation results.
+CO calibration,Training,59286,361,Recounted from saved per-window evaluation results.
+CO calibration,Validation,16321,122,Recounted from saved per-window evaluation results.
+CO calibration,Test,15509,120,Recounted from saved per-window evaluation results.

@@ -1,0 +1,11 @@
+{
+  "run_id": "no_direct_tau_seed42",
+  "job": 1636,
+  "seed": 42,
+  "state": "ema",
+  "best_epoch": 120,
+  "checkpoint_sha256": "7889c81880037ffc8392ca02f6edaa3646e79c7dca4c8f116262c9c5f753173d",
+  "test_window_sha256": "174d47f9e53fa1ddd655685a963bb1fecbdb73b78ccb734271ad0297def05370",
+  "reference_checkpoint_sha256": null,
+  "reference_test_window_sha256": null
+}

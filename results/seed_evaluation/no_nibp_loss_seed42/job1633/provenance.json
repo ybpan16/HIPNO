@@ -1,0 +1,11 @@
+{
+  "run_id": "no_nibp_loss_seed42",
+  "job": 1633,
+  "seed": 42,
+  "state": "ema",
+  "best_epoch": 103,
+  "checkpoint_sha256": "49235a06a2e6dd19fd46ace285faa3e03568168617203056bab84b6b86d8cdd6",
+  "test_window_sha256": "70371712ad247140f107fc8caf71c1436eacb50693c1e331c4eb2eb84ef6a7dd",
+  "reference_checkpoint_sha256": null,
+  "reference_test_window_sha256": null
+}

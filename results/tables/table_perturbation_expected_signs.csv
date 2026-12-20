@@ -1,0 +1,16 @@
+scenario,shown_in_current_pdf,perturbation_class,delta_log_tau,delta_log_U,delta_Pv_mmHg,joint_required_signs
+vasodilator_like_mild,true,vascular-tone decrease,-0.25,0.0,0.0,dMAP_physics_mmHg < 0 AND dDBP_physics_mmHg < 0 AND dlog_tau < 0
+vasoconstrictor_like_mild,true,vascular-tone increase,0.25,0.0,0.0,dMAP_physics_mmHg > 0 AND dDBP_physics_mmHg > 0 AND dlog_tau > 0
+negative_inotrope_like_mild,false,flow-drive decrease,0.0,-0.25,0.0,dMAP_physics_mmHg < 0 AND dPP_physics_mmHg < 0 AND dCO_cal_L_min < 0
+inotrope_like_mild,true,flow-drive increase,0.0,0.25,0.0,dMAP_physics_mmHg > 0 AND dPP_physics_mmHg > 0 AND dCO_cal_L_min > 0
+vasodilator_like_strong,true,vascular-tone decrease,-0.5,0.0,0.0,dMAP_physics_mmHg < 0 AND dDBP_physics_mmHg < 0 AND dlog_tau < 0
+vasoconstrictor_like_strong,true,vascular-tone increase,0.5,0.0,0.0,dMAP_physics_mmHg > 0 AND dDBP_physics_mmHg > 0 AND dlog_tau > 0
+negative_inotrope_like_strong,false,flow-drive decrease,0.0,-0.5,0.0,dMAP_physics_mmHg < 0 AND dPP_physics_mmHg < 0 AND dCO_cal_L_min < 0
+inotrope_like_strong,true,flow-drive increase,0.0,0.5,0.0,dMAP_physics_mmHg > 0 AND dPP_physics_mmHg > 0 AND dCO_cal_L_min > 0
+venous_pressure_down,true,venous-pressure decrease,0.0,0.0,-3.0,dMAP_physics_mmHg < 0 AND dDBP_physics_mmHg < 0 AND dPv_mmHg < 0
+venous_pressure_up,true,venous-pressure increase,0.0,0.0,3.0,dMAP_physics_mmHg > 0 AND dDBP_physics_mmHg > 0 AND dPv_mmHg > 0
+phenylephrine_like,true,vascular-tone increase with reduced flow drive,0.25,-0.1,0.0,dMAP_physics_mmHg > 0 AND dDBP_physics_mmHg > 0 AND dCO_cal_L_min < 0 AND dlog_tau > 0
+norepinephrine_like,true,vascular-tone increase with modest flow-drive increase,0.25,0.1,0.0,dMAP_physics_mmHg > 0 AND dDBP_physics_mmHg > 0 AND dCO_cal_L_min > 0 AND dlog_tau > 0
+dobutamine_like,true,flow-drive increase with mild vascular-tone decrease,-0.1,0.25,0.0,dPP_physics_mmHg > 0 AND dCO_cal_L_min > 0 AND dlog_tau < 0
+fluid_bolus_like,true,flow-drive and venous-pressure increase,0.0,0.25,3.0,dMAP_physics_mmHg > 0 AND dCO_cal_L_min > 0 AND dPv_mmHg > 0
+preload_reduction_like,true,flow-drive and venous-pressure decrease,0.0,-0.25,-3.0,dMAP_physics_mmHg < 0 AND dCO_cal_L_min < 0 AND dPv_mmHg < 0

@@ -1,0 +1,8 @@
+group,terms_and_inner_weights,maximum_group_weight,source
+Reconstruction,Eq. 23: masked pressure MSE (mmHg²) × 1; standardized Huber × 0.25; derivative MSE × 2; correlation × 0.5; beat SBP/DBP × 0.5; window SBP/DBP/MAP × 6.5,1.00,Invasive ABP
+Distillation,Frozen waveform teacher,2.00,Model prediction
+Physics,Coupling × 10; Windkessel × 0.1; mass × 0.1; PDE × 0.05; total resistance × 0.5; periodicity × 0.1; flow smoothness × 0.12; latent smoothness × 0.05; proximal pressure × 0.25,0.20,Equations and ABP
+Parameters,Prior × 0.75; within-subject consistency × 0.05,0.05,Bounds and priors
+Cuff,"Soft SBP, DBP and MAP",0.03,NIBP
+Time constant,"Direct log MSE and morphology have separate scheduled weights, applied once per term. The morphology term compares decay fitted to the blended waveform with the ABP-derived reference.",1.00 direct; 0.50 morphology,ABP-derived reference τ
+Scale conventions,Soft prior on venous pressure Pv; soft prior on log flow scale,0.10 each,Fixed prior centers

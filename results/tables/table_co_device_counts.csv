@@ -1,0 +1,14 @@
+split,device,before_cleaning_windows,before_cleaning_patients,final_calibrated_windows,final_calibrated_patients,before_cleaning_verification,final_calibrated_verification
+Training,Vigileo,148990,127,15709,109,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Training,EV1000,360096,258,42112,241,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Training,Vigilance,4993,5,249,3,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Training,CardioQ,24264,19,2410,16,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Training,All devices union,525952,400,59286,361,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Validation,Vigileo,36457,36,3501,30,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Validation,EV1000,142329,97,12479,91,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Validation,CardioQ,3820,2,554,2,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Validation,All devices union,180084,134,16321,122,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Test,Vigileo,54658,49,3584,42,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Test,EV1000,131526,84,11826,77,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Test,CardioQ,4065,3,460,3,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.
+Test,All devices union,186794,134,15509,120,Manuscript counts; complete raw QC and split mapping unavailable locally.,Recounted from saved calibrated per-window predictions; union counts each window and patient once.

@@ -1,0 +1,6 @@
+rule_group,applied_criteria
+Finite samples and variation,"For each of ECG, PPG and ABP, require at least 98% finite samples and at least 32 distinct values at the initial check."
+ECG rhythm,"Reject excessive robust range, discontinuous steps and baseline jumps. Require at least seven detected beats per 10 s, heart rate of 45–180 beats/min and RR coefficient of variation at most 0.35."
+PPG morphology,"Require measurable spread (95th minus 5th percentile at least 0.001), at least seven peaks per 10 s and interbeat interval coefficient of variation at most 0.45."
+ABP morphology,"Require window mean pressure of 50–160 mmHg, adjacent steps of at most 30 mmHg, limited flat segments, at least seven peaks and seven troughs per 10 s, and interbeat interval coefficient of variation at most 0.40. For ECG-matched cycles require SBP 70–220 mmHg, DBP 30–140 mmHg, pulse pressure 15–130 mmHg and pulse pressure coefficient of variation at most 0.65."
+Pulse timing,Pair ECG R peaks one-to-one with subsequent ABP systolic peaks at lags of 0.05–0.45 s. At least 75% must match (number matched divided by the smaller detected peak count). Require lag coefficient of variation at most 0.35 and an absolute difference of at most one between PPG peaks and matched ECG beats.

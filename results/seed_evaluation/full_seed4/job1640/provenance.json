@@ -1,0 +1,11 @@
+{
+  "run_id": "full_seed4",
+  "job": 1640,
+  "seed": 4,
+  "state": "ema",
+  "best_epoch": 109,
+  "checkpoint_sha256": "febb99664905339944f80c50ae0d090509450ce3ac14ce58c4d4f874983485c6",
+  "test_window_sha256": "6d9514bd471b840f2a908fb0f9811495163e691ec521c23bdd7f893e7c572916",
+  "reference_checkpoint_sha256": null,
+  "reference_test_window_sha256": null
+}

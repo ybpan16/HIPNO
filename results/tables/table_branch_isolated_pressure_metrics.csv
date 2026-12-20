@@ -1,0 +1,10 @@
+metric,units,direct,physics,split,estimand_level,aggregation,n_windows,n_patients,cohort
+Waveform MAE,mmHg,21.86185906622769,24.610258940188302,test,window,mean of finite per-window waveform statistics,59239,498,test ABP evaluation windows with valid NIBP
+Waveform RMSE,mmHg,26.427878882811367,30.761810944310124,test,window,mean of finite per-window waveform statistics,59239,498,test ABP evaluation windows with valid NIBP
+Waveform Pearson r,correlation,0.6993390467072222,0.0021051082231071452,test,window,mean of finite per-window waveform statistics,59239,498,test ABP evaluation windows with valid NIBP
+SBP MAE,mmHg,40.158819364071434,43.857539822163034,test,window,mean absolute difference across windows,59239,498,test ABP evaluation windows with valid NIBP
+DBP MAE,mmHg,11.884707756708133,28.22221562065191,test,window,mean absolute difference across windows,59239,498,test ABP evaluation windows with valid NIBP
+MAP MAE,mmHg,17.55095661422005,20.363363342524707,test,window,mean absolute difference across windows,59239,498,test ABP evaluation windows with valid NIBP
+SBP Pearson r,correlation,0.6600254520240166,0.2746320866978664,test,window,Pearson correlation of window pressure estimates and references across windows,59239,498,test ABP evaluation windows with valid NIBP
+DBP Pearson r,correlation,0.6398953919258497,-0.17826545507612085,test,window,Pearson correlation of window pressure estimates and references across windows,59239,498,test ABP evaluation windows with valid NIBP
+MAP Pearson r,correlation,0.7130131177738636,-0.14521394531633922,test,window,Pearson correlation of window pressure estimates and references across windows,59239,498,test ABP evaluation windows with valid NIBP
