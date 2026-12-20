@@ -9,8 +9,8 @@
 
 ### News
 
-- **[2027-XX]** Full codebase, trained weights, and data split manifests are now publicly released.
-- **[2027-XX]** Accepted to **KDD 2027** (AI for Science track).
+- **[2026-12]** Full codebase, trained weights, and data split manifests are now publicly released.
+- **[2027-11]** Accepted to **KDD 2027** (AI for Science track).
 
 
 ### Overview
