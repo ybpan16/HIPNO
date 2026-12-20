@@ -7,8 +7,11 @@
 
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/) [![PyTorch](https://img.shields.io/badge/pytorch-2.0+-red.svg)](https://pytorch.org/) [![Status](https://img.shields.io/badge/status-under_review-orange.svg)](#citation)
 
-> [!NOTE]
-> **Partial release.** We are preparing the codebase for public release and will add the remaining components shortly. Trained weights and data partitions will follow upon publication.
+### News
+
+- **[2027-XX]** Full codebase, trained weights, and data split manifests are now publicly released.
+- **[2027-XX]** Accepted to **KDD 2027** (AI for Science track).
+
 
 ### Overview
 
