@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seed42 loss/curriculum ablations using the original flat project training source.
+"""Seed42 loss/curriculum ablations using the packaged training source.
 
 No model implementation is copied. Strictly checked AST edits affect only the
 requested ablation and checkpoint eligibility. Default mode only checks files.
@@ -21,13 +21,12 @@ import time
 PROTOCOL = "seed42_original_source_ablations_v2_joint_no_distillation"
 VARIANTS = ("no_direct_tau", "no_distillation", "joint_from_start")
 REFERENCE_NAME = "run_seed_42_v9_A_nibp_fold_00_rerun_seed0_best.pt"
-REFERENCE_SHA = "eec163ad0b7e123704e260500331afe1e65ee8ba70481a378c9ea338e684c903"
-# Recorded by the user's completed job1588, not a claim that the entire
-# historical seed42 training environment was preserved.
+REFERENCE_SHA = "208fdcae913bf2dbaf5613c06ddb6d074e563ef5aecb94bd7dc6720b605f7f1a"
+# SHA-256 values identify the packaged sources and path-cleaned reference checkpoint.
 SOURCE_HASHES = {
-    "training_v9_tauA.py": "046431f2e19f8ec2738d7bee27b5b41ad5d28b075c43c59498fa614537aa4929",
-    "training_v9_core.py": "acef2982229cf7764891c6ec3c9cf2536088640a04f40c3a93b057e5b3eb65ae",
-    "dataset_vitaldb4.py": "d69955f63d7c2304bddd4f48c633a6ba184e65d642b948eaedbd4b52b1ea6c73",
+    "src/hipno/models/training_v9_tauA.py": "17f0d7886ad5ae7bc1dc07219077fabda23c83f23361ac6a98f4f38d1d464ec5",
+    "src/hipno/models/training_v9_core.py": "15c9158738dd4e7cd8a2dd79913fe5bc09bd84d1e9157835015a6b0d5112c835",
+    "src/hipno/data/dataset_vitaldb4.py": "d69955f63d7c2304bddd4f48c633a6ba184e65d642b948eaedbd4b52b1ea6c73",
 }
 BASE_ENV = {
     "PINN_TRAIN_MODE": "standard", "PINN_DT_UNITS": "seconds",
@@ -240,11 +239,12 @@ def verify_history(history, reference, variant):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--variant", required=True, choices=VARIANTS)
-    parser.add_argument("--project", type=Path, default=Path.cwd())
-    parser.add_argument("--data-root", type=Path, default=Path("/data_73/vitaldb"))
+    parser.add_argument("--project", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--data-root", type=Path, default=os.getenv("VITALDB_HOST_ROOT") or os.getenv("VITALDB_DATA_ROOT"))
     parser.add_argument("--mode", choices=["config", "check", "run"], default="check")
     args = parser.parse_args()
-    project, data = args.project.resolve(), args.data_root.resolve()
+    project = args.project.resolve()
+    data = (args.data_root or project / "data" / "vitaldb").resolve()
     job = os.getenv("SLURM_JOB_ID", "CHECK")
     run_variant = args.variant + ("_no_distillation" if args.variant == "joint_from_start" else "")
     tag = f"v9_A_nibp_fold_00_{run_variant}_seed42_job{job}"
@@ -257,15 +257,15 @@ def main():
             comparison_variant="no_distillation" if args.variant == "joint_from_start" else "full",
             original_default_values_not_independently_logged=UNLOGGED_DEFAULTS), indent=2))
         return
-    reference_path = project / "runs" / REFERENCE_NAME
+    reference_path = project / "runs" / "full_seed_42" / REFERENCE_NAME
     for name, expected in SOURCE_HASHES.items():
         p = project / name
         require(p.is_file() and sha(p) == expected,
-                "Original server source differs from audited job1588: " + str(p)
+                "Packaged source missing or changed: " + str(p)
                 + ". Do not overwrite original source; inspect the version difference.")
     require(reference_path.is_file() and sha(reference_path) == REFERENCE_SHA,
-            "Original full seed42 reference checkpoint missing or changed.")
-    source_path = project / "training_v9_tauA.py"
+            "Packaged full seed42 reference checkpoint missing or changed.")
+    source_path = project / "src/hipno/models/training_v9_tauA.py"
     tree, edits = build_tree(source_path.read_text(), args.variant)
     for field, expected_n in [("PINN_TRAINING_META_CSV", 616385), ("PINN_VALIDATION_META_CSV", 163978)]:
         p = Path(env[field])
@@ -292,10 +292,10 @@ def main():
     os.environ.update(PROJECT_DIR=str(project), VITALDB_DATA_ROOT=str(data),
                       PYTHONDONTWRITEBYTECODE="1", PYTHONUNBUFFERED="1", MPLBACKEND="Agg")
     os.chdir(project)
-    sys.path.insert(0, str(project))
+    sys.path.insert(0, str(project / "src"))
     prefix = "run_seed_42_" + tag
     require(not list((project / "runs").glob(prefix + "*.pt")), "Output checkpoint already exists.")
-    out = project / "rebuttal_evaluation_20261001" / "ablation_runs" / tag
+    out = project / "logs" / "ablation_runs" / tag
     require(not out.exists(), "Output audit directory already exists.")
     out.mkdir(parents=True)
     inputs = [reference_path, morph, Path(env["PINN_TRAINING_META_CSV"]),
@@ -311,7 +311,7 @@ def main():
         inputs=[dict(path=str(p), sha256=sha(p)) for p in inputs],
         runtime=dict(torch=torch.__version__, cuda=torch.version.cuda, gpu=torch.cuda.get_device_name(0)),
         limitations=["Historical full training environment was not completely preserved.",
-                     "Source pins are from evaluation job1588, not historical training source hashes.",
+                     "Source pins identify the packaged files, not the historical training files.",
                      "Several original-code defaults were not independently logged: " + ", ".join(UNLOGGED_DEFAULTS)],
         scientific_scope=("Curriculum comparison against B (no_distillation); both omit distillation; C starts fresh in joint."
                           if args.variant == "joint_from_start" else "Single loss removed; original schedule retained."))

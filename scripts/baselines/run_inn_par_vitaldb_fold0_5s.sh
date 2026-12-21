@@ -3,11 +3,11 @@ set -Eeuo pipefail
 trap 'rc=$?; echo "[run-inn-par-5s] FAILED rc=$rc at $(date) line=$LINENO"; exit "$rc"' ERR
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="${PROJECT_DIR:-$SCRIPT_DIR}"
+PROJECT_DIR="${PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 cd "$PROJECT_DIR"
 
-if [[ ! -f run_inn_par_vitaldb_fold0_5s.py ]]; then
-  echo "[error] Missing run_inn_par_vitaldb_fold0_5s.py under PROJECT_DIR=$PROJECT_DIR" >&2
+if [[ ! -f src/hipno/baselines/run_inn_par_vitaldb_fold0_5s.py ]]; then
+  echo "[error] Missing src/hipno/baselines/run_inn_par_vitaldb_fold0_5s.py under PROJECT_DIR=$PROJECT_DIR" >&2
   exit 2
 fi
 
@@ -17,17 +17,17 @@ if [[ -n "${VENV_PATH:-}" ]]; then
 fi
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
-export PYTHONPATH="$PROJECT_DIR:${PYTHONPATH:-}"
+export PYTHONPATH="$PROJECT_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
 
-mkdir -p logs/baselines abp_baselines/server_runs_vitaldb
+mkdir -p logs/baselines results/baselines/server_runs_vitaldb
 
 ABP_BASELINES_FOLD_INDEX="${ABP_BASELINES_FOLD_INDEX:-0}"
 printf -v FOLD_DIR "fold_%03d" "$ABP_BASELINES_FOLD_INDEX"
 
-VITALDB_ROOT="${VITALDB_ROOT:-/data/shared73/datasets/vitaldb}"
+VITALDB_ROOT="${VITALDB_ROOT:-${VITALDB_DATA_ROOT:-$PROJECT_DIR/data/vitaldb}}"
 INN_PAR_REPO="${INN_PAR_REPO:-$PROJECT_DIR/INNPAR-PPG2ABP}"
 INN_PAR_SEED="${INN_PAR_SEED:-1}"
-INN_PAR_RUNROOT="${INN_PAR_RUNROOT:-$PROJECT_DIR/abp_baselines/server_runs_vitaldb/$FOLD_DIR}"
+INN_PAR_RUNROOT="${INN_PAR_RUNROOT:-$PROJECT_DIR/results/baselines/server_runs_vitaldb/$FOLD_DIR}"
 INN_PAR_RUN_NAME="${INN_PAR_RUN_NAME:-inn_par_seed${INN_PAR_SEED}_5s}"
 INN_PAR_TABLE_CSV="${INN_PAR_TABLE_CSV:-$INN_PAR_RUNROOT/patient_table_rows.csv}"
 
@@ -94,7 +94,7 @@ esac
   echo " Run log: $run_log"
   echo "===================================================================="
 
-  "$PYTHON_BIN" run_inn_par_vitaldb_fold0_5s.py \
+  "$PYTHON_BIN" src/hipno/baselines/run_inn_par_vitaldb_fold0_5s.py \
     --project-dir "$PROJECT_DIR" \
     --vitaldb-root "$VITALDB_ROOT" \
     --fold-index "$ABP_BASELINES_FOLD_INDEX" \
@@ -118,7 +118,7 @@ esac
     --bootstrap-seed "$INN_PAR_BOOTSTRAP_SEED" \
     --patient-metrics-chunk-size "$INN_PAR_PATIENT_METRICS_CHUNK_SIZE" \
     --label "$INN_PAR_LABEL" \
-    "${extra_args[@]}"
+    ${extra_args[@]+"${extra_args[@]}"}
 
   echo "===================================================================="
   echo " Finished at: $(date)"

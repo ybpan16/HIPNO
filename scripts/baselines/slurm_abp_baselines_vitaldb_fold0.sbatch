@@ -29,13 +29,13 @@ report_failure() {
 trap 'report_failure "$LINENO"' ERR
 
 HOST_HOME="${HOME:?HOME is required}"
-HOST_PROJECT_DIR="${HOST_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$HOST_HOME/projects/pinn_abp}}"
-CONTAINER_PROJECT_DIR="${CONTAINER_PROJECT_DIR:-/workspace/projects/pinn_abp}"
-if [[ ! -f "$HOST_PROJECT_DIR/run_abp_baselines_vitaldb_fold0.sh" ]]; then
-  echo "[error] Missing run_abp_baselines_vitaldb_fold0.sh under HOST_PROJECT_DIR=$HOST_PROJECT_DIR" >&2
+HOST_PROJECT_DIR="${HOST_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+CONTAINER_PROJECT_DIR="${CONTAINER_PROJECT_DIR:-/workspace/HIPNO}"
+if [[ ! -f "$HOST_PROJECT_DIR/scripts/baselines/run_abp_baselines_vitaldb_fold0.sh" ]]; then
+  echo "[error] Missing scripts/baselines/run_abp_baselines_vitaldb_fold0.sh under HOST_PROJECT_DIR=$HOST_PROJECT_DIR" >&2
   exit 2
 fi
-mkdir -p "$HOST_PROJECT_DIR/logs/slurm" "$HOST_PROJECT_DIR/logs/baselines" "$HOST_PROJECT_DIR/abp_baselines/server_runs_vitaldb"
+mkdir -p "$HOST_PROJECT_DIR/logs/slurm" "$HOST_PROJECT_DIR/logs/baselines" "$HOST_PROJECT_DIR/results/baselines/server_runs_vitaldb"
 cd "$HOST_PROJECT_DIR"
 
 wrapper_log="$HOST_PROJECT_DIR/logs/slurm/abp-baselines-wrapper-${SLURM_JOB_ID:-nojob}.log"
@@ -54,7 +54,7 @@ export ENROOT_DATA_PATH="${ENROOT_DATA_PATH:-$enroot_job_dir/data}"
 mkdir -p "$XDG_RUNTIME_DIR" "$ENROOT_RUNTIME_PATH" "$ENROOT_DATA_PATH"
 chmod 700 "$XDG_RUNTIME_DIR" "$ENROOT_RUNTIME_PATH" "$ENROOT_DATA_PATH"
 
-VITALDB_HOST_ROOT="${VITALDB_HOST_ROOT:-/data/shared73/datasets/vitaldb}"
+VITALDB_HOST_ROOT="${VITALDB_HOST_ROOT:-${VITALDB_DATA_ROOT:-$HOST_PROJECT_DIR/data/vitaldb}}"
 export VITALDB_HOST_ROOT
 
 VITALDB_CONTAINER_ROOT="${VITALDB_CONTAINER_ROOT:-/data_73/vitaldb}"
@@ -66,7 +66,7 @@ export ABP_BASELINES_METHODS="${ABP_BASELINES_METHODS:-ppg2abp}"
 export ABP_BASELINES_RESET_TABLE="${ABP_BASELINES_RESET_TABLE:-0}"
 export ABP_BASELINES_RUN_LOG="${ABP_BASELINES_RUN_LOG:-$CONTAINER_PROJECT_DIR/logs/baselines/abp_baselines_fold000.log}"
 export ABP_BASELINES_PREFLIGHT_ONLY="${ABP_BASELINES_PREFLIGHT_ONLY:-0}"
-export ABP_CONTAINER_IMAGE="${ABP_CONTAINER_IMAGE:-/data/shared73/projects/yunbei/pinn_abp/containers/nvidia+pytorch+26.04-py3.sqsh}"
+export ABP_CONTAINER_IMAGE="${ABP_CONTAINER_IMAGE:-$HOST_PROJECT_DIR/containers/nvidia+pytorch+26.04-py3.sqsh}"
 export OPERATOR_CHECKPOINT="${OPERATOR_CHECKPOINT:-}"
 export OPERATOR_RUN_NAME="${OPERATOR_RUN_NAME:-operator_checkpoint}"
 export OPERATOR_LABEL="${OPERATOR_LABEL:-PINN operator}"
@@ -212,8 +212,9 @@ srun --output="$srun_out" \
        echo "[container-preflight] PROJECT_DIR=${PROJECT_DIR:-unset}"
        echo "[container-preflight] VITALDB_DATA_ROOT=${VITALDB_DATA_ROOT:-unset}"
        ls -ld "$PROJECT_DIR" "$VITALDB_DATA_ROOT" "$PINN_DATA_ROOT"
-       test -f "$PROJECT_DIR/run_abp_baselines_vitaldb_fold0.sh"
-       test -f "$PROJECT_DIR/abp_baselines/src/cli.py"
+       test -f "$PROJECT_DIR/scripts/baselines/run_abp_baselines_vitaldb_fold0.sh"
+       test -f "$PROJECT_DIR/src/hipno/baselines/cli.py"
+       export PYTHONPATH="$PROJECT_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
        if [[ ",${ABP_BASELINES_METHODS// /,}," == *",inn_par,"* || ",${ABP_BASELINES_METHODS// /,}," == *",operator,"* || ",${ABP_BASELINES_METHODS// /,}," == *",papagei,"* ]]; then
          python - <<PY
 import torch
@@ -230,7 +231,7 @@ PY
          test -n "$OPERATOR_CHECKPOINT"
          test -n "$OPERATOR_MODEL_MODULE"
          test -f "$OPERATOR_CHECKPOINT"
-         test -f "$PROJECT_DIR/export_operator_predictions_v41.py"
+         test -f "${OPERATOR_EXPORT_SCRIPT:-$PROJECT_DIR/export_operator_predictions_v41.py}"
          python - <<PY
 import importlib
 import os
@@ -306,10 +307,10 @@ PY
            exit 2
            ;;
        esac
-       bash "$PROJECT_DIR/run_abp_baselines_vitaldb_fold0.sh"
+       bash "$PROJECT_DIR/scripts/baselines/run_abp_baselines_vitaldb_fold0.sh"
      '
 
 echo "===================================================================="
 echo " Slurm ABP baselines job finished at: $(date)"
-echo " Results under: $HOST_PROJECT_DIR/abp_baselines/server_runs_vitaldb/fold_000"
+echo " Results under: $HOST_PROJECT_DIR/results/baselines/server_runs_vitaldb/fold_000"
 echo "===================================================================="

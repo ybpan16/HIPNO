@@ -3,22 +3,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import Any
 
-from abp_baselines.src.baseline_views import export_baseline_view
-from abp_baselines.src.inn_par_launcher import (
+from hipno.baselines.baseline_views import export_baseline_view
+from hipno.baselines.inn_par_launcher import (
     evaluate_inn_par_run,
     generate_inn_par_run,
     prepare_inn_par_run,
     train_inn_par_benchmark,
 )
-from abp_baselines.src.manifest import (
+from hipno.baselines.manifest import (
     build_unified_manifest,
     manifest_summary_json,
     validate_unified_manifest,
 )
-from abp_baselines.src.patient_metrics import compute_patient_metrics
+from hipno.baselines.patient_metrics import compute_patient_metrics
 
 
 def _resolve(path: str | Path) -> Path:
@@ -88,9 +89,9 @@ def build_parser() -> argparse.ArgumentParser:
             "generate test predictions, and compute patient-level benchmark metrics."
         )
     )
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parents[3]
     parser.add_argument("--project-dir", default=str(script_dir))
-    parser.add_argument("--vitaldb-root", default="/data/shared73/datasets/vitaldb")
+    parser.add_argument("--vitaldb-root", default=os.getenv("VITALDB_ROOT") or os.getenv("VITALDB_DATA_ROOT"))
     parser.add_argument("--fold-index", type=int, default=0)
     parser.add_argument("--train-meta", default=None)
     parser.add_argument("--val-meta", default=None)
@@ -136,13 +137,13 @@ def main() -> int:
         _require_file(upstream_repo / name, f"INN-PAR {name}")
 
     fold_dir = f"fold_{int(args.fold_index):03d}"
-    vitaldb_root = _resolve(args.vitaldb_root)
+    vitaldb_root = _resolve(args.vitaldb_root or project_dir / "data" / "vitaldb")
     default_meta_dir = vitaldb_root / "materialized_vitaldb_kfold" / "meta" / fold_dir
     train_meta = _require_file(args.train_meta or default_meta_dir / "training_meta.csv", "training metadata")
     val_meta = _require_file(args.val_meta or default_meta_dir / "validation_meta.csv", "validation metadata")
     test_meta = _require_file(args.test_meta or default_meta_dir / "testing_meta.csv", "testing metadata")
 
-    run_root = _resolve(args.run_root or project_dir / "abp_baselines" / "server_runs_vitaldb" / fold_dir)
+    run_root = _resolve(args.run_root or project_dir / "results" / "baselines" / "server_runs_vitaldb" / fold_dir)
     manifest_dir = _resolve(args.manifest_dir or run_root / "manifests")
     export_dir = _resolve(args.export_dir or run_root / "exports_inn_par_5s")
     run_name = args.run_name or f"inn_par_seed{int(args.seed)}_5s"

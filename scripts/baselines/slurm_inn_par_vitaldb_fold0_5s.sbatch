@@ -28,13 +28,13 @@ report_failure() {
 }
 trap 'report_failure "$LINENO"' ERR
 
-HOST_PROJECT_DIR="${HOST_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-/data/shared73/projects/yunbei/pinn_abp}}"
-CONTAINER_PROJECT_DIR="${CONTAINER_PROJECT_DIR:-/workspace/projects/pinn_abp}"
-if [[ ! -f "$HOST_PROJECT_DIR/run_abp_baselines_vitaldb_fold0.sh" ]]; then
-  echo "[error] Missing run_abp_baselines_vitaldb_fold0.sh under HOST_PROJECT_DIR=$HOST_PROJECT_DIR" >&2
+HOST_PROJECT_DIR="${HOST_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+CONTAINER_PROJECT_DIR="${CONTAINER_PROJECT_DIR:-/workspace/HIPNO}"
+if [[ ! -f "$HOST_PROJECT_DIR/scripts/baselines/run_abp_baselines_vitaldb_fold0.sh" ]]; then
+  echo "[error] Missing scripts/baselines/run_abp_baselines_vitaldb_fold0.sh under HOST_PROJECT_DIR=$HOST_PROJECT_DIR" >&2
   exit 2
 fi
-mkdir -p "$HOST_PROJECT_DIR/logs/slurm" "$HOST_PROJECT_DIR/logs/baselines" "$HOST_PROJECT_DIR/abp_baselines/server_runs_vitaldb"
+mkdir -p "$HOST_PROJECT_DIR/logs/slurm" "$HOST_PROJECT_DIR/logs/baselines" "$HOST_PROJECT_DIR/results/baselines/server_runs_vitaldb"
 cd "$HOST_PROJECT_DIR"
 
 wrapper_log="$HOST_PROJECT_DIR/logs/slurm/inn-par-5s-wrapper-${SLURM_JOB_ID:-nojob}.log"
@@ -51,7 +51,7 @@ export ENROOT_DATA_PATH="${ENROOT_DATA_PATH:-$enroot_job_dir/data}"
 mkdir -p "$XDG_RUNTIME_DIR" "$ENROOT_RUNTIME_PATH" "$ENROOT_DATA_PATH"
 chmod 700 "$XDG_RUNTIME_DIR" "$ENROOT_RUNTIME_PATH" "$ENROOT_DATA_PATH"
 
-VITALDB_HOST_ROOT="${VITALDB_HOST_ROOT:-/data/shared73/datasets/vitaldb}"
+VITALDB_HOST_ROOT="${VITALDB_HOST_ROOT:-${VITALDB_DATA_ROOT:-$HOST_PROJECT_DIR/data/vitaldb}}"
 export VITALDB_HOST_ROOT
 
 VITALDB_CONTAINER_ROOT="${VITALDB_CONTAINER_ROOT:-/data_73/vitaldb}"
@@ -65,7 +65,7 @@ export ABP_BASELINES_RESET_TABLE="${ABP_BASELINES_RESET_TABLE:-0}"
 export ABP_BASELINES_REBUILD_MANIFESTS="${ABP_BASELINES_REBUILD_MANIFESTS:-1}"
 export ABP_BASELINES_BOOTSTRAP_SAMPLES="${ABP_BASELINES_BOOTSTRAP_SAMPLES:-5000}"
 export ABP_BASELINES_RUN_LOG="${ABP_BASELINES_RUN_LOG:-$CONTAINER_PROJECT_DIR/logs/baselines/inn_par_fold000_5s.log}"
-export ABP_CONTAINER_IMAGE="${ABP_CONTAINER_IMAGE:-/data/shared73/projects/yunbei/pinn_abp/containers/nvidia+pytorch+26.04-py3.sqsh}"
+export ABP_CONTAINER_IMAGE="${ABP_CONTAINER_IMAGE:-$HOST_PROJECT_DIR/containers/nvidia+pytorch+26.04-py3.sqsh}"
 
 export INN_PAR_REPO="${INN_PAR_REPO:-$CONTAINER_PROJECT_DIR/INNPAR-PPG2ABP}"
 export INN_PAR_SEED="${INN_PAR_SEED:-1}"
@@ -138,8 +138,8 @@ srun --output="$srun_out" \
        echo "[container-preflight] PROJECT_DIR=${PROJECT_DIR:-unset}"
        echo "[container-preflight] VITALDB_DATA_ROOT=${VITALDB_DATA_ROOT:-unset}"
        ls -ld "$PROJECT_DIR" "$VITALDB_DATA_ROOT" "$PINN_DATA_ROOT"
-       test -f "$PROJECT_DIR/run_abp_baselines_vitaldb_fold0.sh"
-       test -f "$PROJECT_DIR/abp_baselines/src/cli.py"
+       test -f "$PROJECT_DIR/scripts/baselines/run_abp_baselines_vitaldb_fold0.sh"
+       test -f "$PROJECT_DIR/src/hipno/baselines/cli.py"
        echo "[container-preflight] INN_PAR_REPO=${INN_PAR_REPO:-unset}"
        test -f "$INN_PAR_REPO/network.py"
        test -f "$INN_PAR_REPO/data.py"
@@ -158,10 +158,10 @@ if not torch.cuda.is_available():
     raise SystemExit("CUDA is not available to PyTorch in this Slurm container.")
 print("[container-preflight] cuda_device", torch.cuda.get_device_name(0))
 PY
-       bash "$PROJECT_DIR/run_abp_baselines_vitaldb_fold0.sh"
+       bash "$PROJECT_DIR/scripts/baselines/run_abp_baselines_vitaldb_fold0.sh"
      '
 
 echo "===================================================================="
 echo " Slurm INN-PAR 5s job finished at: $(date)"
-echo " Results under: $HOST_PROJECT_DIR/abp_baselines/server_runs_vitaldb/fold_000/$INN_PAR_RUN_NAME"
+echo " Results under: $HOST_PROJECT_DIR/results/baselines/server_runs_vitaldb/fold_000/$INN_PAR_RUN_NAME"
 echo "===================================================================="

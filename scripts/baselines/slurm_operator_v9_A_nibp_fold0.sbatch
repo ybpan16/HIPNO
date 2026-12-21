@@ -33,11 +33,11 @@ report_failure() {
 trap 'report_failure "$LINENO"' ERR
 
 HOST_HOME="${HOME:?HOME is required}"
-HOST_PROJECT_DIR="${HOST_PROJECT_DIR:-$HOST_HOME/projects/pinn_abp}"
-CONTAINER_PROJECT_DIR="${CONTAINER_PROJECT_DIR:-/workspace/projects/pinn_abp}"
-VITALDB_HOST_ROOT="${VITALDB_HOST_ROOT:-/data/shared73/datasets/vitaldb}"
+HOST_PROJECT_DIR="${HOST_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+CONTAINER_PROJECT_DIR="${CONTAINER_PROJECT_DIR:-/workspace/HIPNO}"
+VITALDB_HOST_ROOT="${VITALDB_HOST_ROOT:-${VITALDB_DATA_ROOT:-$HOST_PROJECT_DIR/data/vitaldb}}"
 VITALDB_CONTAINER_ROOT="${VITALDB_CONTAINER_ROOT:-/data_73/vitaldb}"
-ABP_CONTAINER_IMAGE="${ABP_CONTAINER_IMAGE:-/data/shared73/projects/yunbei/pinn_abp/containers/nvidia+pytorch+26.04-py3.sqsh}"
+ABP_CONTAINER_IMAGE="${ABP_CONTAINER_IMAGE:-$HOST_PROJECT_DIR/containers/nvidia+pytorch+26.04-py3.sqsh}"
 
 if [[ ! -d "$HOST_PROJECT_DIR" ]]; then
   echo "[error] Missing host project directory: $HOST_PROJECT_DIR" >&2
@@ -66,7 +66,7 @@ require_dir() {
   fi
 }
 
-require_file "$HOST_PROJECT_DIR/run_operator_v9_A_nibp_fold0.sh" "operator v9A run script"
+require_file "$HOST_PROJECT_DIR/scripts/baselines/run_operator_v9_A_nibp_fold0.sh" "operator v9A run script"
 require_file "$ABP_CONTAINER_IMAGE" "container image"
 require_dir "$VITALDB_HOST_ROOT" "VitalDB data root"
 
@@ -106,7 +106,7 @@ srun --output="$srun_out" \
      bash -lc '
        set -Eeuo pipefail
        cd "$PROJECT_DIR"
-       test -f run_operator_v9_A_nibp_fold0.sh
+       test -f scripts/baselines/run_operator_v9_A_nibp_fold0.sh
 
        echo "[container-preflight] hostname=$(hostname)"
        echo "[container-preflight] python=$(command -v python)"
@@ -123,7 +123,7 @@ torch.empty(1, device="cuda:0")
 print("[container-preflight] cuda_device", torch.cuda.get_device_name(0))
 PY
 
-       exec bash run_operator_v9_A_nibp_fold0.sh
+       exec bash scripts/baselines/run_operator_v9_A_nibp_fold0.sh
      '
 
 echo "===================================================================="

@@ -3,21 +3,21 @@ set -Eeuo pipefail
 trap 'rc=$?; echo "[run-abp-baselines] FAILED rc=$rc at $(date) line=$LINENO"; exit "$rc"' ERR
 
 # Runs on the server host or inside the Enroot/Pyxis PyTorch container.
-# Fold 0 defaults match run_training_v2_vitaldb.sh:
-#   $HOME/data_73/vitaldb/materialized_vitaldb_kfold/meta/fold_000/{training,validation,testing}_meta.csv
+# Fold 0 metadata paths:
+#   $VITALDB_DATA_ROOT/materialized_vitaldb_kfold/meta/fold_000/{training,validation,testing}_meta.csv
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="${PROJECT_DIR:-$SCRIPT_DIR}"
+PROJECT_DIR="${PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 cd "$PROJECT_DIR"
-if [[ ! -f abp_baselines/src/cli.py ]]; then
-  echo "[error] Missing abp_baselines/src/cli.py under PROJECT_DIR=$PROJECT_DIR" >&2
+if [[ ! -f src/hipno/baselines/cli.py ]]; then
+  echo "[error] Missing src/hipno/baselines/cli.py under PROJECT_DIR=$PROJECT_DIR" >&2
   exit 2
 fi
-mkdir -p logs/baselines abp_baselines/server_runs_vitaldb
+mkdir -p logs/baselines results/baselines/server_runs_vitaldb
 
-export PYTHONPATH="$PROJECT_DIR:${PYTHONPATH:-}"
+export PYTHONPATH="$PROJECT_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
 
-export VITALDB_DATA_ROOT="${VITALDB_DATA_ROOT:-$HOME/data_73/vitaldb}"
+export VITALDB_DATA_ROOT="${VITALDB_DATA_ROOT:-$PROJECT_DIR/data/vitaldb}"
 export PINN_DATA_ROOT="${PINN_DATA_ROOT:-$VITALDB_DATA_ROOT/materialized_vitaldb_kfold}"
 export ABP_BASELINES_FOLD_INDEX="${ABP_BASELINES_FOLD_INDEX:-${PINN_FOLD_INDEX:-0}}"
 printf -v ABP_BASELINES_FOLD_DIR "fold_%03d" "$ABP_BASELINES_FOLD_INDEX"
@@ -26,7 +26,7 @@ export ABP_BASELINES_FOLD_DIR
 ABP_BASELINES_METHODS="${ABP_BASELINES_METHODS:-ptt_based}"
 ABP_BASELINES_METHODS="${ABP_BASELINES_METHODS// /,}"
 export ABP_BASELINES_METHODS
-export ABP_BASELINES_RUNROOT="${ABP_BASELINES_RUNROOT:-$PROJECT_DIR/abp_baselines/server_runs_vitaldb/$ABP_BASELINES_FOLD_DIR}"
+export ABP_BASELINES_RUNROOT="${ABP_BASELINES_RUNROOT:-$PROJECT_DIR/results/baselines/server_runs_vitaldb/$ABP_BASELINES_FOLD_DIR}"
 export ABP_BASELINES_MANIFEST_DIR="${ABP_BASELINES_MANIFEST_DIR:-$ABP_BASELINES_RUNROOT/manifests}"
 export ABP_BASELINES_EXPORT_DIR="${ABP_BASELINES_EXPORT_DIR:-$ABP_BASELINES_RUNROOT/exports}"
 export ABP_BASELINES_TABLE_CSV="${ABP_BASELINES_TABLE_CSV:-$ABP_BASELINES_RUNROOT/patient_table_rows.csv}"
@@ -187,35 +187,35 @@ next_patient_metrics_csv_args() {
 
 build_and_validate_manifests() {
   if [[ "$ABP_BASELINES_REBUILD_MANIFESTS" == "1" ]]; then
-    python -m abp_baselines.src.cli build-unified-manifest \
+    python -m hipno.baselines.cli build-unified-manifest \
       --manifest "$train_meta" \
       --split train \
       --source vitaldb \
       --output "$unified_train"
 
-    python -m abp_baselines.src.cli build-unified-manifest \
+    python -m hipno.baselines.cli build-unified-manifest \
       --manifest "$val_meta" \
       --split val \
       --source vitaldb \
       --output "$unified_val"
 
-    python -m abp_baselines.src.cli build-unified-manifest \
+    python -m hipno.baselines.cli build-unified-manifest \
       --manifest "$test_meta" \
       --split test \
       --source vitaldb \
       --output "$unified_test"
   fi
 
-  python -m abp_baselines.src.cli validate-unified-manifest --manifest "$unified_train"
-  python -m abp_baselines.src.cli validate-unified-manifest --manifest "$unified_val"
-  python -m abp_baselines.src.cli validate-unified-manifest --manifest "$unified_test"
+  python -m hipno.baselines.cli validate-unified-manifest --manifest "$unified_train"
+  python -m hipno.baselines.cli validate-unified-manifest --manifest "$unified_val"
+  python -m hipno.baselines.cli validate-unified-manifest --manifest "$unified_test"
 }
 
 run_ptt_based() {
   local run_dir="$ABP_BASELINES_RUNROOT/ptt_based"
   mkdir -p "$run_dir"
 
-  python -m abp_baselines.src.cli run-ptt-benchmark \
+  python -m hipno.baselines.cli run-ptt-benchmark \
     --train-manifest "$unified_train" \
     --val-manifest "$unified_val" \
     --test-manifest "$unified_test" \
@@ -223,7 +223,7 @@ run_ptt_based() {
     --min-finite-segment-sec "$PTT_MIN_FINITE_SEGMENT_SEC"
 
   next_patient_metrics_csv_args
-  python -m abp_baselines.src.cli patient-metrics \
+  python -m hipno.baselines.cli patient-metrics \
     --run-dir "$run_dir" \
     --method ptt_based \
     --label PTT-based \
@@ -236,7 +236,7 @@ run_ptt_based() {
 run_operator() {
   require_env_file OPERATOR_CHECKPOINT
   require_env_value OPERATOR_MODEL_MODULE
-  require_file "$PROJECT_DIR/export_operator_predictions_v41.py" "operator export script"
+  require_file "${OPERATOR_EXPORT_SCRIPT:-$PROJECT_DIR/export_operator_predictions_v41.py}" "operator export script"
 
   local run_dir="$ABP_BASELINES_RUNROOT/$OPERATOR_RUN_NAME"
   local operator_time_args=()
@@ -274,7 +274,7 @@ run_operator() {
       ;;
   esac
 
-  python "$PROJECT_DIR/export_operator_predictions_v41.py" \
+  python "${OPERATOR_EXPORT_SCRIPT:-$PROJECT_DIR/export_operator_predictions_v41.py}" \
     --checkpoint "$OPERATOR_CHECKPOINT" \
     --test-manifest "$test_meta" \
     --output-dir "$run_dir" \
@@ -295,7 +295,7 @@ run_operator() {
     "${max_window_args[@]}"
 
   next_patient_metrics_csv_args
-  python -m abp_baselines.src.cli patient-metrics \
+  python -m hipno.baselines.cli patient-metrics \
     --run-dir "$run_dir" \
     --method operator \
     --label "$OPERATOR_LABEL" \
@@ -310,7 +310,7 @@ export_baseline_split() {
   local split="$2"
   local manifest="$3"
   local output_dir="$4"
-  python -m abp_baselines.src.cli export-baseline-view \
+  python -m hipno.baselines.cli export-baseline-view \
     --manifest "$manifest" \
     --baseline "$baseline" \
     --output-dir "$output_dir"
@@ -331,7 +331,7 @@ run_ppg2abp() {
   export_baseline_split ppg2abp val "$unified_val" "$val_export"
   export_baseline_split ppg2abp test "$unified_test" "$test_export"
 
-  python -m abp_baselines.src.cli prepare-ppg2abp-run \
+  python -m hipno.baselines.cli prepare-ppg2abp-run \
     --export-manifest "$train_export/export_manifest.csv" \
     --export-manifest "$val_export/export_manifest.csv" \
     --export-manifest "$test_export/export_manifest.csv" \
@@ -341,7 +341,7 @@ run_ppg2abp() {
     --step-sec "$PPG2ABP_STEP_SEC" \
     --model-input-length "$PPG2ABP_MODEL_INPUT_LENGTH"
 
-  python -m abp_baselines.src.cli run-ppg2abp-benchmark \
+  python -m hipno.baselines.cli run-ppg2abp-benchmark \
     --run-dir "$run_dir" \
     --upstream-repo "$PPG2ABP_REPO" \
     --epochs-stage1 "$PPG2ABP_EPOCHS_STAGE1" \
@@ -350,7 +350,7 @@ run_ppg2abp() {
     --batch-size-stage2 "$PPG2ABP_BATCH_SIZE_STAGE2"
 
   next_patient_metrics_csv_args
-  python -m abp_baselines.src.cli patient-metrics \
+  python -m hipno.baselines.cli patient-metrics \
     --run-dir "$run_dir" \
     --method ppg2abp \
     --label PPG2ABP \
@@ -376,7 +376,7 @@ run_inn_par() {
   export_baseline_split inn_par val "$unified_val" "$val_export"
   export_baseline_split inn_par test "$unified_test" "$test_export"
 
-  python -m abp_baselines.src.cli prepare-inn-par-run \
+  python -m hipno.baselines.cli prepare-inn-par-run \
     --export-manifest "$train_export/export_manifest.csv" \
     --export-manifest "$val_export/export_manifest.csv" \
     --export-manifest "$test_export/export_manifest.csv" \
@@ -386,7 +386,7 @@ run_inn_par() {
     --step-sec "$INN_PAR_STEP_SEC" \
     --signal-length "$INN_PAR_SIGNAL_LENGTH"
 
-  python -m abp_baselines.src.cli run-inn-par-benchmark \
+  python -m hipno.baselines.cli run-inn-par-benchmark \
     --run-dir "$run_dir" \
     --upstream-repo "$INN_PAR_REPO" \
     --max-step "$INN_PAR_MAX_STEP" \
@@ -399,7 +399,7 @@ run_inn_par() {
     --seed "$INN_PAR_SEED"
 
   next_patient_metrics_csv_args
-  python -m abp_baselines.src.cli patient-metrics \
+  python -m hipno.baselines.cli patient-metrics \
     --run-dir "$run_dir" \
     --method inn_par \
     --label INN-PAR \
@@ -436,14 +436,14 @@ run_papagei() {
   export_baseline_split papagei val "$unified_val" "$val_export"
   export_baseline_split papagei test "$unified_test" "$test_export"
 
-  python -m abp_baselines.src.cli prepare-papagei-run \
+  python -m hipno.baselines.cli prepare-papagei-run \
     --export-manifest "$train_export/export_manifest.csv" \
     --export-manifest "$val_export/export_manifest.csv" \
     --export-manifest "$test_export/export_manifest.csv" \
     --output-dir "$run_dir" \
     --upstream-repo "$PAPAGEI_REPO"
 
-  python -m abp_baselines.src.cli run-papagei-benchmark \
+  python -m hipno.baselines.cli run-papagei-benchmark \
     --run-dir "$run_dir" \
     --upstream-repo "$PAPAGEI_REPO" \
     --weights-path "$PAPAGEI_WEIGHTS_PATH" \
@@ -455,7 +455,7 @@ run_papagei() {
     --seed "$PAPAGEI_SEED"
 
   next_patient_metrics_csv_args
-  python -m abp_baselines.src.cli patient-metrics \
+  python -m hipno.baselines.cli patient-metrics \
     --run-dir "$run_dir" \
     --method papagei \
     --label "$PAPAGEI_LABEL" \
