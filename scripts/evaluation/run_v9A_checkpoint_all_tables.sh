@@ -3,9 +3,9 @@ set -Eeuo pipefail
 
 trap 'rc=$?; echo "[v9A-table-rebuild] FAILED rc=$rc line=$LINENO at $(date)"; exit "$rc"' ERR
 
-PROJECT_DIR="${PROJECT_DIR:-/workspace/projects/pinn_abp}"
-VITALDB_DATA_ROOT="${VITALDB_DATA_ROOT:-/data_73/vitaldb}"
-CHECKPOINT="${CHECKPOINT:-$PROJECT_DIR/runs/run_seed_42_v9_A_nibp_fold_00_rerun_seed0_best.pt}"
+PROJECT_DIR="${PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+VITALDB_DATA_ROOT="${VITALDB_DATA_ROOT:-$PROJECT_DIR/data/vitaldb}"
+CHECKPOINT="${CHECKPOINT:-$PROJECT_DIR/runs/full_seed_42/run_seed_42_v9_A_nibp_fold_00_rerun_seed0_best.pt}"
 RESULT_TAG="${RESULT_TAG:-v9_A_tau_rerun_seed42_best}"
 EXPECTED_CHECKPOINT_SEED="${EXPECTED_CHECKPOINT_SEED:-42}"
 CHECKPOINT_STATE="${CHECKPOINT_STATE:-ema}"
@@ -36,15 +36,15 @@ CO_DIR="${CO_DIR:-$PROJECT_DIR/co_calibration_$RESULT_TAG}"
 COUNTERFACTUAL_DIR="${COUNTERFACTUAL_DIR:-$PROJECT_DIR/counterfactual_${RESULT_TAG}_drug_motivated}"
 CI_DIR="${CI_DIR:-$PROJECT_DIR/resampling_ci_$RESULT_TAG}"
 OPERATOR_RUN_NAME="${OPERATOR_RUN_NAME:-operator_v9_A_nibp_rerun_seed42_best}"
-OPERATOR_RUN_DIR="${OPERATOR_RUN_DIR:-$PROJECT_DIR/abp_baselines/server_runs_vitaldb/fold_000/$OPERATOR_RUN_NAME}"
-OPERATOR_TABLE_CSV="${OPERATOR_TABLE_CSV:-$PROJECT_DIR/abp_baselines/server_runs_vitaldb/fold_000/${OPERATOR_RUN_NAME}_table_row.csv}"
+OPERATOR_RUN_DIR="${OPERATOR_RUN_DIR:-$PROJECT_DIR/results/baselines/server_runs_vitaldb/fold_000/$OPERATOR_RUN_NAME}"
+OPERATOR_TABLE_CSV="${OPERATOR_TABLE_CSV:-$PROJECT_DIR/results/baselines/server_runs_vitaldb/fold_000/${OPERATOR_RUN_NAME}_table_row.csv}"
 REBUILD_MANIFEST_DIR="${REBUILD_MANIFEST_DIR:-$PROJECT_DIR/rebuild_manifests/$RESULT_TAG}"
 RUN_INSTANCE="${RUN_INSTANCE:-${SLURM_JOB_ID:-full}}"
 RUN_MANIFEST="$REBUILD_MANIFEST_DIR/run_manifest_${RUN_INSTANCE}.json"
 OUTPUT_MANIFEST="$REBUILD_MANIFEST_DIR/output_manifest_${RUN_INSTANCE}.json"
 
 cd "$PROJECT_DIR"
-export PYTHONPATH="$PROJECT_DIR:${PYTHONPATH:-}"
+export PYTHONPATH="$PROJECT_DIR/src${PYTHONPATH:+:${PYTHONPATH}}"
 export PINN_DT_UNITS=seconds
 export MPLCONFIGDIR="${MPLCONFIGDIR:-$REBUILD_MANIFEST_DIR/matplotlib_cache}"
 
@@ -110,19 +110,19 @@ validate_counterfactual_runtime() {
 }
 
 for required_script in \
-  evaluate_v9_tau.py \
-  attach_vitaldb_co_labels.py \
-  make_tau_consistency_validation.py \
-  make_tau_baseline_table.py \
-  co_calibration.py \
-  analyze_co_validation_robustness_trend.py \
-  counterfactual_v9_drug_motivated.py \
-  counterfactual_v9_protocol.py \
-  make_counterfactual_paper_table.py \
-  make_v9A_resampling_ci_tables.py \
-  operator_v9_A_nibp_fold0.py \
-  training_v9_tauA.py \
-  v9a_inference.py; do
+  src/hipno/evaluation/evaluate_v9_tau.py \
+  src/hipno/data/attach_vitaldb_co_labels.py \
+  src/hipno/reporting/make_tau_consistency_validation.py \
+  src/hipno/reporting/make_tau_baseline_table.py \
+  src/hipno/calibration/co_calibration.py \
+  src/hipno/calibration/analyze_co_validation_robustness_trend.py \
+  src/hipno/counterfactual/counterfactual_v9_drug_motivated.py \
+  src/hipno/counterfactual/counterfactual_v9_protocol.py \
+  src/hipno/reporting/make_counterfactual_paper_table.py \
+  src/hipno/reporting/make_v9A_resampling_ci_tables.py \
+  src/hipno/baselines/operator_v9_A_nibp_fold0.py \
+  src/hipno/models/training_v9_tauA.py \
+  src/hipno/evaluation/v9a_inference.py; do
   require_file "$PROJECT_DIR/$required_script" "$required_script"
 done
 
@@ -164,23 +164,23 @@ keys = (
 )
 project_dir = Path(os.environ["PROJECT_DIR"]).resolve()
 pipeline_files = (
-    "run_v9A_checkpoint_all_tables.sh",
-    "training_v9_core.py",
-    "training_v9_tauA.py",
-    "dataset_vitaldb4.py",
-    "v9a_inference.py",
-    "evaluate_v9_tau.py",
-    "attach_vitaldb_co_labels.py",
-    "make_tau_consistency_validation.py",
-    "make_tau_baseline_table.py",
-    "co_calibration.py",
-    "analyze_co_validation_robustness_trend.py",
-    "counterfactual_v9_protocol.py",
-    "counterfactual_v9_drug_motivated.py",
-    "make_counterfactual_paper_table.py",
-    "make_v9A_resampling_ci_tables.py",
-    "operator_v9_A_nibp_fold0.py",
-    "abp_baselines/src/patient_metrics.py",
+    "scripts/evaluation/run_v9A_checkpoint_all_tables.sh",
+    "src/hipno/models/training_v9_core.py",
+    "src/hipno/models/training_v9_tauA.py",
+    "src/hipno/data/dataset_vitaldb4.py",
+    "src/hipno/evaluation/v9a_inference.py",
+    "src/hipno/evaluation/evaluate_v9_tau.py",
+    "src/hipno/data/attach_vitaldb_co_labels.py",
+    "src/hipno/reporting/make_tau_consistency_validation.py",
+    "src/hipno/reporting/make_tau_baseline_table.py",
+    "src/hipno/calibration/co_calibration.py",
+    "src/hipno/calibration/analyze_co_validation_robustness_trend.py",
+    "src/hipno/counterfactual/counterfactual_v9_protocol.py",
+    "src/hipno/counterfactual/counterfactual_v9_drug_motivated.py",
+    "src/hipno/reporting/make_counterfactual_paper_table.py",
+    "src/hipno/reporting/make_v9A_resampling_ci_tables.py",
+    "src/hipno/baselines/operator_v9_A_nibp_fold0.py",
+    "src/hipno/baselines/patient_metrics.py",
 )
 
 def sha256_file(path: Path) -> str:
@@ -217,17 +217,20 @@ import os
 from pathlib import Path
 
 import torch
-import training_v9_tauA as v9a
-from v9a_inference import load_checkpoint_state, validate_v9a_checkpoint
+from hipno.models import training_v9_tauA as v9a
+from hipno.evaluation.v9a_inference import (
+    TAU_CHECKPOINT_ARCHITECTURE, TAU_CHECKPOINT_VARIANT,
+    load_checkpoint_state, validate_v9a_checkpoint,
+)
 
 checkpoint_path = Path(os.environ["CHECKPOINT"])
 checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
 if not isinstance(checkpoint, dict):
     raise TypeError(f"Checkpoint must be a dict, got {type(checkpoint)!r}")
-if checkpoint.get("architecture") != v9a.TAU_CHECKPOINT_ARCHITECTURE:
+if checkpoint.get("architecture") != TAU_CHECKPOINT_ARCHITECTURE:
     raise RuntimeError(f"Unexpected architecture: {checkpoint.get('architecture')!r}")
 variant = checkpoint.get("training_variant")
-if variant != v9a.TAU_CHECKPOINT_VARIANT:
+if variant != TAU_CHECKPOINT_VARIANT:
     raise RuntimeError(f"Checkpoint is not a v9-A training variant: {variant!r}")
 expected_seed = int(os.environ["EXPECTED_CHECKPOINT_SEED"])
 if int(checkpoint.get("seed", -1)) != expected_seed:
@@ -285,19 +288,21 @@ echo " Operator run dir: $OPERATOR_RUN_DIR"
 echo " Start: $(date)"
 echo "===================================================================="
 
-declare -A META_BY_SPLIT=(
-  [training]="$TRAIN_META"
-  [validation]="$VALIDATION_META"
-  [test]="$TEST_META"
-)
+meta_for_split() {
+  case "$1" in
+    training) printf '%s' "$TRAIN_META" ;;
+    validation) printf '%s' "$VALIDATION_META" ;;
+    test) printf '%s' "$TEST_META" ;;
+  esac
+}
 
 if stage_enabled evaluate; then
   for split in training validation test; do
     split_dir="$EVAL_DIR/$split"
     guard_output "$split_dir/summary.json"
-    python "$PROJECT_DIR/evaluate_v9_tau.py" \
+    python "$PROJECT_DIR/src/hipno/evaluation/evaluate_v9_tau.py" \
       --ckpt "$CHECKPOINT" \
-      --meta_csv "${META_BY_SPLIT[$split]}" \
+      --meta_csv "$(meta_for_split "$split")" \
       --split "$split" \
       --state "$CHECKPOINT_STATE" \
       --out_dir "$split_dir" \
@@ -325,9 +330,9 @@ if stage_enabled attach_co; then
     split_dir="$EVAL_DIR/$split"
     require_file "$split_dir/window_metrics.csv" "$split window metrics"
     guard_output "$split_dir/window_metrics_with_co.csv"
-    python "$PROJECT_DIR/attach_vitaldb_co_labels.py" \
+    python "$PROJECT_DIR/src/hipno/data/attach_vitaldb_co_labels.py" \
       --window_csv "$split_dir/window_metrics.csv" \
-      --meta_csv "${META_BY_SPLIT[$split]}" \
+      --meta_csv "$(meta_for_split "$split")" \
       --out_csv "$split_dir/window_metrics_with_co.csv" \
       --min_co_l_min 1.0 \
       --max_co_l_min 15.0 \
@@ -363,11 +368,11 @@ if stage_enabled tau_tables; then
     "$EVAL_DIR/tau_baselines/manifest.json"; do
     guard_output "$output"
   done
-  python "$PROJECT_DIR/make_tau_consistency_validation.py" \
+  python "$PROJECT_DIR/src/hipno/reporting/make_tau_consistency_validation.py" \
     --eval_dir "$EVAL_DIR" \
     --out_dir "$EVAL_DIR/tau_consistency" \
     --splits validation,test
-  python "$PROJECT_DIR/make_tau_baseline_table.py" \
+  python "$PROJECT_DIR/src/hipno/reporting/make_tau_baseline_table.py" \
     --eval_dir "$EVAL_DIR" \
     --out_dir "$EVAL_DIR/tau_baselines" \
     --splits validation,test \
@@ -380,7 +385,7 @@ if stage_enabled co_calibration; then
   require_file "$EVAL_DIR/test/window_metrics_with_co.csv" "test CO analysis table"
   guard_output "$CO_DIR/metrics_long.csv"
   guard_output "$CO_DIR/summary.json"
-  python "$PROJECT_DIR/co_calibration.py" \
+  python "$PROJECT_DIR/src/hipno/calibration/co_calibration.py" \
     --train_csv "$EVAL_DIR/training/window_metrics_with_co.csv" \
     --eval_csv "validation=$EVAL_DIR/validation/window_metrics_with_co.csv" \
     --eval_csv "test=$EVAL_DIR/test/window_metrics_with_co.csv" \
@@ -405,7 +410,7 @@ if stage_enabled co_diagnostics; then
     "$CO_DIR/robustness_trend/figures/four_quadrant_test_model_E.png"; do
     guard_output "$output"
   done
-  python "$PROJECT_DIR/analyze_co_validation_robustness_trend.py" \
+  python "$PROJECT_DIR/src/hipno/calibration/analyze_co_validation_robustness_trend.py" \
     --prediction_csv "train=$CO_DIR/train_calibrated_window_predictions.csv" \
     --prediction_csv "validation=$CO_DIR/validation_calibrated_window_predictions.csv" \
     --prediction_csv "test=$CO_DIR/test_calibrated_window_predictions.csv" \
@@ -420,7 +425,7 @@ if stage_enabled counterfactual; then
   require_file "$CO_DIR/summary.json" "CO calibration identity summary"
   guard_output "$COUNTERFACTUAL_DIR/counterfactual_summary.csv"
   guard_output "$COUNTERFACTUAL_DIR/paper_tables/counterfactual_paper_table_manifest.json"
-  python "$PROJECT_DIR/counterfactual_v9_drug_motivated.py" \
+  python "$PROJECT_DIR/src/hipno/counterfactual/counterfactual_v9_drug_motivated.py" \
     --ckpt "$CHECKPOINT" \
     --meta_csv "$TEST_META" \
     --calibrated_co_csv "$CO_DIR/test_calibrated_window_predictions.csv" \
@@ -441,7 +446,7 @@ if stage_enabled counterfactual; then
     --amp "$COUNTERFACTUAL_AMP" \
     --arrow_use_threads 0 \
     --make_plots 1
-  python "$PROJECT_DIR/make_counterfactual_paper_table.py" \
+  python "$PROJECT_DIR/src/hipno/reporting/make_counterfactual_paper_table.py" \
     --counterfactual_dir "$COUNTERFACTUAL_DIR" \
     --out_dir "$COUNTERFACTUAL_DIR/paper_tables"
 fi
@@ -453,7 +458,7 @@ if stage_enabled bootstrap_ci; then
   require_file "$CO_DIR/test_calibrated_window_predictions.csv" "calibrated test predictions"
   require_file "$COUNTERFACTUAL_DIR/counterfactual_window_responses.csv" "counterfactual source table"
   guard_output "$CI_DIR/manifest.json"
-  python "$PROJECT_DIR/make_v9A_resampling_ci_tables.py" \
+  python "$PROJECT_DIR/src/hipno/reporting/make_v9A_resampling_ci_tables.py" \
     --tau_dir "$EVAL_DIR" \
     --co_dir "$CO_DIR" \
     --counterfactual_dir "$COUNTERFACTUAL_DIR" \
@@ -475,7 +480,7 @@ if stage_enabled reconstruction; then
   guard_output "$OPERATOR_RUN_DIR/predictions/y_true.npy"
   guard_output "$OPERATOR_RUN_DIR/predictions/y_pred.npy"
   guard_output "$OPERATOR_RUN_DIR/predictions/output_mask.npy"
-  python "$PROJECT_DIR/operator_v9_A_nibp_fold0.py" \
+  python "$PROJECT_DIR/src/hipno/baselines/operator_v9_A_nibp_fold0.py" \
     --checkpoint "$CHECKPOINT" \
     --test-manifest "$TEST_META" \
     --run-dir "$OPERATOR_RUN_DIR" \

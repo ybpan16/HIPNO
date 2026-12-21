@@ -13,10 +13,10 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-from abp_baselines.src.patient_metrics import compute_patient_metrics
+from hipno.baselines.patient_metrics import compute_patient_metrics
 
 
-MODEL_MODULE = "training_v9_tauA"
+MODEL_MODULE = "hipno.models.training_v9_tauA"
 
 
 def _to_abs_path(path: str | Path) -> Path:
@@ -74,7 +74,7 @@ def _build_dataset(
     min_valid_ratio: float,
     buffer_size: int,
 ) -> Any:
-    from dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
+    from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
 
     return MaterializedVitalDBWaveformDataset(
         metadata_csv=str(manifest_csv),

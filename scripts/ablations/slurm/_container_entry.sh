@@ -11,11 +11,11 @@ if [[ ! "$CUDA_VISIBLE_DEVICES" =~ ^([0-9]+|GPU-[A-Za-z0-9-]+|MIG-[A-Za-z0-9/-]+
   exit 2
 fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd -P)"
 export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 echo "[hipno-slurm] variant=$variant mode=$mode seed=$seed CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES CUDA_MPS_ACTIVE_THREAD_PERCENTAGE=${CUDA_MPS_ACTIVE_THREAD_PERCENTAGE:-unset}"
 args=(--gpu "$CUDA_VISIBLE_DEVICES" --seed "$seed" --data-root "$data" --morph-cache "$cache" --output-root "$PROJECT_DIR/ablation_outputs" --run-name "$run_name")
 if [[ "$mode" == preflight ]]; then args+=(--preflight); fi
 # The trainer checks exactly one visible CUDA device and BF16 support before training.
 # Passing Slurm's existing value preserves it; do not replace it with a physical index.
-exec bash "$PROJECT_DIR/scripts/training/ablations/run_${variant}.sh" "${args[@]}"
+exec bash "$PROJECT_DIR/scripts/ablations/run_${variant}.sh" "${args[@]}"

@@ -32,7 +32,7 @@ from hipno.calibration.paper_co_calibration import (
     PATIENT_HUBER_MODELS as CO_PATIENT_HUBER_MODELS,
     SHARED_COHORT_FEATURES as CO_SHARED_COHORT_FEATURES,
 )
-from .counterfactual_v9_protocol import (
+from hipno.counterfactual.counterfactual_v9_protocol import (
     EXPECTED_DIRECTION_COLUMNS,
     PAPER_CO_PRED_COLUMN,
     PAPER_SCENARIO_COUNT,

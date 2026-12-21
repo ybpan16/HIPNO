@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="${PINN_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="${PINN_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+export PYTHONPATH="${PROJECT_DIR}/src${PYTHONPATH:+:${PYTHONPATH}}"
+VITALDB_DATA_ROOT="${VITALDB_DATA_ROOT:-$PROJECT_DIR/data/vitaldb}"
 EVAL_DIR="${PINN_CO_EVAL_DIR:-${PROJECT_DIR}/eval_v9_A_tau_rerun_seed42_best}"
 OUT_DIR="${PINN_CO_DEVICE_HOLDOUT_OUT_DIR:-${PROJECT_DIR}/co_device_holdout_v9_A_tau_rerun_seed42_matched_hr}"
 FULL_METRICS_DIR="${PINN_CO_DEVICE_FULL_METRICS_OUT_DIR:-${OUT_DIR}_full_metrics_both_delay}"
-EHR_CSV="${PINN_EHR_CSV:-/data/shared73/datasets/vitaldb/vitaldb_patient_ehr.csv}"
-META_DIR="${PINN_META_DIR:-/data/shared73/datasets/vitaldb/materialized_vitaldb_kfold/meta/fold_000}"
+EHR_CSV="${PINN_EHR_CSV:-${VITALDB_DATA_ROOT}/vitaldb_patient_ehr.csv}"
+META_DIR="${PINN_META_DIR:-${VITALDB_DATA_ROOT}/materialized_vitaldb_kfold/meta/fold_000}"
 LABEL_DIR="${PINN_CO_MATCHED_HR_DIR:-${EVAL_DIR}/co_matched_hr_labels}"
 PYTHON_BIN="${PINN_PYTHON:-python}"
 CHECKPOINT_ARGS=()
@@ -20,20 +23,20 @@ TEST_CSV="${PINN_CO_TEST_CSV:-${LABEL_DIR}/test_window_metrics_with_co_matched_h
 
 mkdir -p "$LABEL_DIR"
 if [[ "${PINN_CO_REBUILD_MATCHED_HR_LABELS:-0}" == "1" ]]; then
-  "$PYTHON_BIN" "$PROJECT_DIR/attach_vitaldb_co_labels.py" \
+  "$PYTHON_BIN" "$PROJECT_DIR/src/hipno/data/attach_vitaldb_co_labels.py" \
     --window_csv "$EVAL_DIR/training/window_metrics.csv" \
     --meta_csv "$META_DIR/training_meta.csv" \
-    "${CHECKPOINT_ARGS[@]}" \
+    ${CHECKPOINT_ARGS[@]+"${CHECKPOINT_ARGS[@]}"} \
     --out_csv "$TRAIN_CSV"
-  "$PYTHON_BIN" "$PROJECT_DIR/attach_vitaldb_co_labels.py" \
+  "$PYTHON_BIN" "$PROJECT_DIR/src/hipno/data/attach_vitaldb_co_labels.py" \
     --window_csv "$EVAL_DIR/validation/window_metrics.csv" \
     --meta_csv "$META_DIR/validation_meta.csv" \
-    "${CHECKPOINT_ARGS[@]}" \
+    ${CHECKPOINT_ARGS[@]+"${CHECKPOINT_ARGS[@]}"} \
     --out_csv "$VALIDATION_CSV"
-  "$PYTHON_BIN" "$PROJECT_DIR/attach_vitaldb_co_labels.py" \
+  "$PYTHON_BIN" "$PROJECT_DIR/src/hipno/data/attach_vitaldb_co_labels.py" \
     --window_csv "$EVAL_DIR/test/window_metrics.csv" \
     --meta_csv "$META_DIR/testing_meta.csv" \
-    "${CHECKPOINT_ARGS[@]}" \
+    ${CHECKPOINT_ARGS[@]+"${CHECKPOINT_ARGS[@]}"} \
     --out_csv "$TEST_CSV"
 fi
 
@@ -94,7 +97,7 @@ else
     printf 'Refusing to reuse partial device-holdout calibration outputs in %s\n' "$OUT_DIR" >&2
     exit 1
   fi
-  "$PYTHON_BIN" "$PROJECT_DIR/co_device_holdout_calibration.py" \
+  "$PYTHON_BIN" "$PROJECT_DIR/src/hipno/calibration/co_device_holdout_calibration.py" \
     --train_csv "$TRAIN_CSV" \
     --validation_csv "$VALIDATION_CSV" \
     --test_csv "$TEST_CSV" \
@@ -118,7 +121,7 @@ else
     printf 'Refusing to reuse partial device full-metrics outputs in %s\n' "$FULL_METRICS_DIR" >&2
     exit 1
   fi
-  "$PYTHON_BIN" "$PROJECT_DIR/recompute_co_device_holdout_full_metrics.py" \
+  "$PYTHON_BIN" "$PROJECT_DIR/src/hipno/calibration/recompute_co_device_holdout_full_metrics.py" \
     --input_dir "$OUT_DIR" \
     --out_dir "$FULL_METRICS_DIR" \
     --n_resamples "${PINN_CO_BOOTSTRAP_RESAMPLES:-2000}" \

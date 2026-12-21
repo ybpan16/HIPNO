@@ -200,7 +200,7 @@ def build_waveform_data_loaders(
 ) -> WaveformDataLoaderBundle:
     """Build the common training/evaluation waveform input pipeline."""
     from torch.utils.data import DataLoader
-    from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
+    from hipno.ablations.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
 
     if num_workers < 0:
         raise ValueError("num_workers must be non-negative.")

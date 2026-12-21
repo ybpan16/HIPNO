@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-export HIPNO_ABLATION_HOST_DIR="${HIPNO_ABLATION_HOST_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd -P)}"
+export HIPNO_ABLATION_HOST_DIR="${HIPNO_ABLATION_HOST_DIR:-$(cd "$SCRIPT_DIR/../../.." && pwd -P)}"
 source "$SCRIPT_DIR/_settings.sh"
 if [[ $# -lt 1 ]]; then
-  echo "Usage: bash scripts/slurm/submit.sh VARIANT|all [--dry-run] [--array=0-3%4] [Slurm resource options]" >&2
+  echo "Usage: bash scripts/ablations/slurm/submit.sh VARIANT|all [--dry-run] [--array=0-3%4] [Slurm resource options]" >&2
   exit 2
 fi
 target="$1"; shift
@@ -23,7 +23,7 @@ for arg in "$@"; do
   esac
 done
 hipno_validate_settings
-[[ "$HIPNO_ABLATION_HOST_DIR/scripts/slurm" == "$SCRIPT_DIR" ]] || hipno_fail "HOST_DIR differs from the bundle containing this submit script."
+[[ "$HIPNO_ABLATION_HOST_DIR/scripts/ablations/slurm" == "$SCRIPT_DIR" ]] || hipno_fail "HOST_DIR differs from the bundle containing this submit script."
 log_dir="$HIPNO_ABLATION_HOST_DIR/logs/slurm"
 command=(sbatch --chdir="$HIPNO_ABLATION_HOST_DIR" --output="$log_dir/%x-%A_%a.out" --error="$log_dir/%x-%A_%a.err" "${options[@]}" "$SCRIPT_DIR/$target.sbatch")
 echo "[hipno-slurm] target=$target mode=$HIPNO_ABLATION_MODE seed=$HIPNO_ABLATION_SEED" >&2

@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from co_device_holdout_calibration import (
+from hipno.calibration.co_device_holdout_calibration import (
     MODEL_ORDER,
     _bootstrap_draws,
     _build_trend_pairs,

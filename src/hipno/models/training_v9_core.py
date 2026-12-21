@@ -255,8 +255,11 @@ def resolve_dataloader_config(device: torch.device) -> dict:
 # Config / Path resolution
 # =============================================================
 
-DEFAULT_DATA_ROOT = "/data2/vitaldb/clean_10s_500_100_100_k500"
-DEFAULT_SELECTED_WINDOWS_CSV = "/data2/vitaldb/split_10s_500_100_100_k500/selected_windows.csv"
+_VITALDB_ROOT = Path(os.getenv("VITALDB_DATA_ROOT") or Path(__file__).resolve().parents[3] / "data/vitaldb")
+DEFAULT_DATA_ROOT = str(_VITALDB_ROOT / "materialized_vitaldb_kfold")
+DEFAULT_SELECTED_WINDOWS_CSV = str(
+    _VITALDB_ROOT / "split_vitaldb_kfold" / ("fold_" + (os.getenv("PINN_FOLD_INDEX") or "0")) / "selected_windows.csv"
+)
 
 
 def _data_root() -> str:

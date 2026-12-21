@@ -9,8 +9,8 @@
 #SBATCH --output=slurm-%x-%A_%a.out
 #SBATCH --error=slurm-%x-%A_%a.err
 
-# Copy this ONE new file into the root of the existing hipno_ablation bundle.
-# Submit with bash run_extra_seeds.sbatch [Slurm options], NOT submit.sh all.
+# Run this launcher from scripts/training in the HIPNO checkout.
+# Submit with bash scripts/training/run_extra_seeds.sbatch [Slurm options], NOT submit.sh all.
 # New independent seeds: 0,1,2,3,4,5. Seed 42 is never selected or resumed.
 # Every task runs the existing full model and its seed42 reference configuration.
 # Source/configuration definitions are unchanged. Default mode starts training;
@@ -39,11 +39,11 @@ if [[ "${1:-}" == --slurm-task ]]; then
     esac
     export HIPNO_ABLATION_MODE="$HIPNO_EXTRA_SEEDS_MODE"
     echo "[hipno-seeds] full model; new seed=$HIPNO_ABLATION_SEED; mode=$HIPNO_ABLATION_MODE; array=$SLURM_ARRAY_JOB_ID"
-    exec bash "$HIPNO_ABLATION_HOST_DIR/scripts/slurm/_run_job.sh" full
+    exec bash "$HIPNO_ABLATION_HOST_DIR/scripts/ablations/slurm/_run_job.sh" full
 fi
 
 if [[ -n "${SLURM_ARRAY_JOB_ID:-}" ]]; then
-    fail "Submit from the host using bash run_extra_seeds.sbatch; do not call sbatch on this file directly."
+    fail "Submit from the host using bash scripts/training/run_extra_seeds.sbatch; do not call sbatch on this file directly."
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -55,7 +55,7 @@ options=(--parsable --export=ALL)
 for arg in "$@"; do
     case "$arg" in
         --help|-h)
-            echo "Usage: bash run_extra_seeds.sbatch [--preflight] [--dry-run] [--parallel=1..6] [--nodelist=NODE] [--mem=14G] [Slurm resource options]"
+            echo "Usage: bash scripts/training/run_extra_seeds.sbatch [--preflight] [--dry-run] [--parallel=1..6] [--nodelist=NODE] [--mem=14G] [Slurm resource options]"
             echo "Always submits all six new seeds 0..5 using the full seed42 reference configuration. Default: training, at most five concurrent tasks."
             exit 0 ;;
         --preflight) mode=preflight ;;
@@ -69,25 +69,25 @@ done
 
 # Defaults are explicit historical locations, never a search for a substitute.
 # Existing explicit host data/image/cache values are respected.
-export HIPNO_ABLATION_HOST_DIR="$SCRIPT_DIR"
-export HIPNO_ABLATION_DATA_HOST="${HIPNO_ABLATION_DATA_HOST:-/data/shared73/datasets/vitaldb}"
-export HIPNO_ABLATION_IMAGE="${HIPNO_ABLATION_IMAGE:-/data/shared73/projects/yunbei/pinn_abp/containers/nvidia+pytorch+26.04-py3.sqsh}"
-export HIPNO_ABLATION_MORPH_HOST="${HIPNO_ABLATION_MORPH_HOST:-$HOME/projects/pinn_abp/cache/tau_morph/fold_000_training_M250.parquet}"
+export HIPNO_ABLATION_HOST_DIR="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
+export HIPNO_ABLATION_DATA_HOST="${HIPNO_ABLATION_DATA_HOST:-${VITALDB_HOST_ROOT:-${VITALDB_DATA_ROOT:-$HIPNO_ABLATION_HOST_DIR/data/vitaldb}}}"
+export HIPNO_ABLATION_IMAGE="${HIPNO_ABLATION_IMAGE:-$HIPNO_ABLATION_HOST_DIR/containers/nvidia+pytorch+26.04-py3.sqsh}"
+export HIPNO_ABLATION_MORPH_HOST="${HIPNO_ABLATION_MORPH_HOST:-$HIPNO_ABLATION_HOST_DIR/cache/tau_morph/fold_000_training_M250.parquet}"
 export HIPNO_ABLATION_SEED=0
 export HIPNO_ABLATION_MODE="$mode"
 export HIPNO_EXTRA_SEEDS_MODE="$mode"
-[[ -s "$SCRIPT_DIR/scripts/slurm/_settings.sh" ]] || fail "Place this file in the existing hipno_ablation bundle root beside src/, configs/ and scripts/."
-source "$SCRIPT_DIR/scripts/slurm/_settings.sh"
+[[ -s "$HIPNO_ABLATION_HOST_DIR/scripts/ablations/slurm/_settings.sh" ]] || fail "Cannot find scripts/ablations/slurm/_settings.sh under the HIPNO root."
+source "$HIPNO_ABLATION_HOST_DIR/scripts/ablations/slurm/_settings.sh"
 hipno_validate_settings
-for required in scripts/slurm/_run_job.sh scripts/slurm/_container_entry.sh scripts/training/ablations/run_full.sh configs/training/ablations/full.sh configs/training/ablations/_common.sh configs/training/v9_tauA_seed42_fold000.sh; do
-    [[ -s "$SCRIPT_DIR/$required" ]] || fail "Required bundle file missing: $required"
+for required in scripts/ablations/slurm/_run_job.sh scripts/ablations/slurm/_container_entry.sh scripts/ablations/run_full.sh configs/training/ablations/full.sh configs/training/ablations/_common.sh configs/training/v9_tauA_seed42_fold000.sh; do
+    [[ -s "$HIPNO_ABLATION_HOST_DIR/$required" ]] || fail "Required bundle file missing: $required"
 done
 
-log_dir="$SCRIPT_DIR/logs/slurm"
-command=(sbatch "${options[@]}" --array="0-5%$parallel" --chdir="$SCRIPT_DIR" --output="$log_dir/%x-%A_%a.out" --error="$log_dir/%x-%A_%a.err" "$SCRIPT_FILE" --slurm-task)
+log_dir="$HIPNO_ABLATION_HOST_DIR/logs/slurm"
+command=(sbatch "${options[@]}" --array="0-5%$parallel" --chdir="$HIPNO_ABLATION_HOST_DIR" --output="$log_dir/%x-%A_%a.out" --error="$log_dir/%x-%A_%a.err" "$SCRIPT_FILE" --slurm-task)
 echo "[hipno-seeds] NEW seeds=0,1,2,3,4,5; full model; mode=$mode; maximum concurrent tasks=$parallel" >&2
 echo "[hipno-seeds] Every seed uses 140 blocks x 9000 steps, batch size 16 and the staged seed42 reference configuration." >&2
-echo "[hipno-seeds] Outputs: $SCRIPT_DIR/ablation_outputs/full/seed_<0..5>/slurm_<job>_<task>/" >&2
+echo "[hipno-seeds] Outputs: $HIPNO_ABLATION_HOST_DIR/ablation_outputs/full/seed_<0..5>/slurm_<job>_<task>/" >&2
 if (( dry_run )); then
     printf '%q ' "${command[@]}"; printf '\n'
     exit 0

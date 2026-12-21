@@ -17,7 +17,7 @@ source "$CONFIG_FILE"
 
 if [[ -z "${VITALDB_DATA_ROOT:-}" ]]; then
   echo "[error] Set VITALDB_DATA_ROOT to the authorized VitalDB working root." >&2
-  echo "[example] VITALDB_DATA_ROOT=/data_73/vitaldb bash scripts/training/run_v9_tau_vitaldb.sh" >&2
+  echo "[example] VITALDB_DATA_ROOT=/path/to/vitaldb bash scripts/training/run_v9_tau_seed42_reference.sh" >&2
   exit 2
 fi
 

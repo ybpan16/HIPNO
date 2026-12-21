@@ -8,7 +8,7 @@ variant="$1"
 case "$variant" in full|no_pde|no_wk_losses|no_direct_tau|no_distillation|no_nibp_loss|no_prior_penalties|joint_from_start_no_distillation) ;; *) hipno_fail "Unknown experiment: $variant" ;; esac
 hipno_validate_settings
 command -v srun >/dev/null || hipno_fail "srun is unavailable."
-container_project=/workspace/projects/pinn_abp
+container_project=/workspace/HIPNO
 container_data=/data/shared73/datasets/vitaldb
 data_real="$(cd "$HIPNO_ABLATION_DATA_HOST" && pwd -P)"
 morph_parent="$(cd "$(dirname "$HIPNO_ABLATION_MORPH_HOST")" && pwd -P)"
@@ -44,6 +44,6 @@ exec srun --ntasks=1 --kill-on-bad-exit=1 \
   --container-mounts="$mounts" \
   --container-workdir="$container_project" \
   --container-writable --container-remap-root \
-  bash "$container_project/scripts/slurm/_container_entry.sh" \
+  bash "$container_project/scripts/ablations/slurm/_container_entry.sh" \
   "$variant" "$HIPNO_ABLATION_MODE" "$HIPNO_ABLATION_SEED" \
   "$container_data" "/hipno_inputs/morph/$morph_name" "$run_name"

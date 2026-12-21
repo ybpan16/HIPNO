@@ -2031,7 +2031,7 @@ if __name__ == "__main__":
         )
 
     from torch.utils.data import DataLoader
-    from dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
+    from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
 
     os.environ.setdefault("PINN_NUM_WORKERS", "0")
     os.environ.setdefault("PINN_PREFETCH_FACTOR", "1")

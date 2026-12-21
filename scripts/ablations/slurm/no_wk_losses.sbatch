@@ -9,7 +9,7 @@
 #SBATCH --error=slurm-%x-%A_%a.err
 
 # Defaults follow slurm_training_v9_tau_vitaldb.sbatch, not measured resource needs.
-# Submit through scripts/slurm/submit.sh; it sets absolute paths and log locations.
+# Submit through scripts/ablations/slurm/submit.sh; it sets absolute paths and log locations.
 set -euo pipefail
-: "${HIPNO_ABLATION_HOST_DIR:?Submit with scripts/slurm/submit.sh}"
-exec bash "${HIPNO_ABLATION_HOST_DIR}/scripts/slurm/_run_job.sh" no_wk_losses
+: "${HIPNO_ABLATION_HOST_DIR:?Submit with scripts/ablations/slurm/submit.sh}"
+exec bash "${HIPNO_ABLATION_HOST_DIR}/scripts/ablations/slurm/_run_job.sh" no_wk_losses

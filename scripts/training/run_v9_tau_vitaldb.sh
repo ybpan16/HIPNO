@@ -31,14 +31,14 @@ normalize_epoch_list() {
   printf '%s' "$raw"
 }
 
-PROJECT_DIR="${PROJECT_DIR:-/workspace/projects/pinn_abp}"
+export PROJECT_DIR="${PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 cd "$PROJECT_DIR"
 mkdir -p runs logs/train logs/slurm wandb tensorboard
 
 # ---------------------------------------------------------------------
 # Runtime paths
 # ---------------------------------------------------------------------
-export PYTHONPATH="$PROJECT_DIR:${PYTHONPATH:-}"
+export PYTHONPATH="$PROJECT_DIR/src${PYTHONPATH:+:${PYTHONPATH}}"
 export WANDB_DIR="${WANDB_DIR:-$PROJECT_DIR/wandb}"
 export TENSORBOARD_DIR="${TENSORBOARD_DIR:-$PROJECT_DIR/tensorboard}"
 export HF_HOME="${HF_HOME:-$PROJECT_DIR/.cache/huggingface}"
@@ -49,8 +49,11 @@ mkdir -p "$MPLCONFIGDIR"
 # ---------------------------------------------------------------------
 # Data split
 # ---------------------------------------------------------------------
-export_default PINN_TRAINING_SCRIPT "training_v9_tau.py"
-export_default VITALDB_DATA_ROOT "/data_73/vitaldb"
+export_default PINN_TRAINING_SCRIPT "src/hipno/models/training_v9_tau.py"
+if [[ "$PINN_TRAINING_SCRIPT" != */* ]]; then
+  export PINN_TRAINING_SCRIPT="src/hipno/models/$PINN_TRAINING_SCRIPT"
+fi
+export_default VITALDB_DATA_ROOT "$PROJECT_DIR/data/vitaldb"
 export_default PINN_DATA_ROOT "$VITALDB_DATA_ROOT/materialized_vitaldb_kfold"
 export_default PINN_FOLD_INDEX "${SLURM_ARRAY_TASK_ID:-0}"
 export_default PINN_EVAL_SPLIT "validation"
@@ -95,7 +98,7 @@ case "$PINN_EVAL_SPLIT" in
     ;;
 esac
 export_default PINN_MATERIALIZED_WINDOWS_MANIFEST "$(manifest_path_default)"
-export_default PINN_SELECTED_WINDOWS_CSV "$VITALDB_DATA_ROOT/split_vitaldb_kfold/${PINN_FOLD_DIR:-fold_000}/selected_windows.csv"
+export_default PINN_SELECTED_WINDOWS_CSV "$VITALDB_DATA_ROOT/split_vitaldb_kfold/fold_${PINN_FOLD_INDEX}/selected_windows.csv"
 
 # ---------------------------------------------------------------------
 # DataLoader / grid
@@ -214,8 +217,8 @@ if [[ ! -f "$PINN_TRAINING_SCRIPT" ]]; then
   echo "[error] $PINN_TRAINING_SCRIPT not found under PROJECT_DIR=$PROJECT_DIR" >&2
   exit 2
 fi
-if [[ ! -f training_v9_core.py ]]; then
-  echo "[error] training_v9_core.py not found under PROJECT_DIR=$PROJECT_DIR; training_v9_tau imports v9 core helpers" >&2
+if [[ ! -f "$PROJECT_DIR/src/hipno/models/training_v9_core.py" ]]; then
+  echo "[error] src/hipno/models/training_v9_core.py not found under PROJECT_DIR=$PROJECT_DIR; training_v9_tau imports v9 core helpers" >&2
   exit 2
 fi
 if [[ ! -f "$train_meta_for_check" ]]; then
@@ -284,10 +287,11 @@ echo "Pv anchor: lambda=$PINN_LAMBDA_PV_ANCHOR | target=${PINN_PV_ANCHOR_MMHG} m
 echo "Qscale gauge: $PINN_LAMBDA_QSCALE_GAUGE"
 
 if [[ "${PINN_PREFLIGHT_ONLY:-0}" == "1" ]]; then
-  python - <<'PY' 2>&1 | tee "$run_log"
+  python - "$train_meta_for_check" "$eval_meta_for_check" <<'PY' 2>&1 | tee "$run_log"
 import importlib
 import importlib.util
 import os
+import sys
 import pandas as pd
 
 print("[preflight] cwd:", os.getcwd())
@@ -298,26 +302,24 @@ for name in (
     "PINN_DATA_ROOT", "PINN_FOLD_INDEX", "PINN_FOLD_DIR", "PINN_DT_UNITS",
 ):
     print(f"[preflight] {name}={os.getenv(name)}")
-script_module = os.path.splitext(os.path.basename(os.getenv("PINN_TRAINING_SCRIPT", "training_v9_tau.py")))[0]
-for name in ("dataset_vitaldb4", "training_v9_core", script_module):
-    spec = importlib.util.find_spec(name)
-    print(f"[preflight] {name}:", spec.origin if spec else "NOT FOUND")
-    if spec:
+script_path = os.path.abspath(os.environ["PINN_TRAINING_SCRIPT"])
+script_module = os.path.splitext(os.path.basename(script_path))[0]
+if os.path.dirname(script_path) == os.path.abspath("src/hipno/models"):
+    script_module = "hipno.models." + script_module
+for name in ("hipno.data.dataset_vitaldb4", "hipno.models.training_v9_core", script_module):
+    if name == script_module and not name.startswith("hipno.models."):
+        spec = importlib.util.spec_from_file_location(name, script_path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    else:
         module = importlib.import_module(name)
-        print(f"[preflight] imported {name} from:", getattr(module, "__file__", "unknown"))
+    print(f"[preflight] imported {name} from:", getattr(module, "__file__", "unknown"))
 for env_name in ("PINN_TRAIN_META_CSV", "PINN_VAL_META_CSV", "PINN_EVAL_META_CSV", "PINN_MATERIALIZED_WINDOWS_MANIFEST"):
     value = os.getenv(env_name)
     if value:
         print(f"[preflight] {env_name}={value} exists={os.path.exists(value)}")
-data_root = os.getenv("PINN_DATA_ROOT", "")
-fold_dir = os.getenv("PINN_FOLD_DIR", "")
-if fold_dir:
-    train_meta = os.path.join(data_root, "meta", fold_dir, "training_meta.csv")
-    val_meta = os.path.join(data_root, "meta", fold_dir, "validation_meta.csv")
-else:
-    train_meta = os.path.join(data_root, "meta", "training_meta.csv")
-    val_meta = os.path.join(data_root, "meta", "validation_meta.csv")
-for path in (train_meta, val_meta):
+for path in sys.argv[1:]:
     print(f"[preflight] meta {path} exists={os.path.exists(path)}")
     if os.path.exists(path):
         df = pd.read_csv(path, nrows=3)

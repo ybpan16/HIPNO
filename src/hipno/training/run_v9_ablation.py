@@ -130,7 +130,7 @@ def selected_check(path: Path) -> dict:
 def preflight(env: dict[str, str], require_cuda: bool) -> dict:
     import pyarrow.parquet as pq
     import torch
-    from hipno.models import training_v9_tauA  # validates training imports
+    from hipno.ablations.models import training_v9_tauA  # validates training imports
 
     checks = {}
     for split, variable in [("training", "PINN_TRAINING_META_CSV"), ("validation", "PINN_VALIDATION_META_CSV")]:
@@ -263,7 +263,7 @@ def main() -> None:
     for variable in ("MPLCONFIGDIR", "TORCHINDUCTOR_CACHE_DIR", "TRITON_CACHE_DIR"):
         Path(env[variable]).mkdir(parents=True)
     log = run_dir / "training.log"
-    command = [sys.executable, "-u", "-m", "hipno.training.train_v9_tau_a"]
+    command = [sys.executable, "-u", "-m", "hipno.ablations.models.training_v9_tauA"]
     status_file = run_dir / "status.json"
     def status(state: str, **extra) -> None:
         status_file.write_text(json.dumps({"state": state, "utc": dt.datetime.now(dt.timezone.utc).isoformat(), **extra}, indent=2) + "\n")

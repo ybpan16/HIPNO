@@ -24,14 +24,13 @@ report_failure() {
 }
 trap 'report_failure "$LINENO"' ERR
 
-HOST_HOME="${HOME:?HOME is required}"
-HOST_PROJECT_DIR="${HOST_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$HOST_HOME/projects/pinn_abp}}"
-CONTAINER_PROJECT_DIR="${CONTAINER_PROJECT_DIR:-/workspace/projects/pinn_abp}"
-VITALDB_HOST_ROOT="${VITALDB_HOST_ROOT:-/data/shared73/datasets/vitaldb}"
+HOST_PROJECT_DIR="${HOST_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+CONTAINER_PROJECT_DIR="${CONTAINER_PROJECT_DIR:-/workspace/HIPNO}"
+VITALDB_HOST_ROOT="${VITALDB_HOST_ROOT:-${VITALDB_DATA_ROOT:-$HOST_PROJECT_DIR/data/vitaldb}}"
 VITALDB_CONTAINER_ROOT="${VITALDB_CONTAINER_ROOT:-/data_73/vitaldb}"
-ABP_CONTAINER_IMAGE="${ABP_CONTAINER_IMAGE:-/data/shared73/projects/yunbei/pinn_abp/containers/nvidia+pytorch+26.04-py3.sqsh}"
+ABP_CONTAINER_IMAGE="${ABP_CONTAINER_IMAGE:-$HOST_PROJECT_DIR/containers/nvidia+pytorch+26.04-py3.sqsh}"
 
-CHECKPOINT_RELATIVE="${CHECKPOINT_RELATIVE:-runs/run_seed_42_v9_A_nibp_fold_00_rerun_seed0_best.pt}"
+CHECKPOINT_RELATIVE="${CHECKPOINT_RELATIVE:-runs/full_seed_42/run_seed_42_v9_A_nibp_fold_00_rerun_seed0_best.pt}"
 CHECKPOINT_HOST="${CHECKPOINT_HOST:-$HOST_PROJECT_DIR/$CHECKPOINT_RELATIVE}"
 CHECKPOINT_CONTAINER="${CHECKPOINT_CONTAINER:-$CONTAINER_PROJECT_DIR/$CHECKPOINT_RELATIVE}"
 RESULT_TAG="${RESULT_TAG:-v9_A_tau_rerun_seed42_best}"
@@ -49,7 +48,7 @@ require_file() {
   fi
 }
 
-require_file "$HOST_PROJECT_DIR/run_v9A_checkpoint_all_tables.sh" "table rebuild run script"
+require_file "$HOST_PROJECT_DIR/scripts/evaluation/run_v9A_checkpoint_all_tables.sh" "table rebuild run script"
 require_file "$CHECKPOINT_HOST" "v9-A checkpoint"
 require_file "$VITALDB_HOST_ROOT/materialized_vitaldb_kfold/meta/fold_000/training_meta.csv" "training metadata"
 require_file "$VITALDB_HOST_ROOT/materialized_vitaldb_kfold/meta/fold_000/validation_meta.csv" "validation metadata"
@@ -88,7 +87,10 @@ echo " Container image: $ABP_CONTAINER_IMAGE"
 echo " Start: $(date)"
 echo "===================================================================="
 
-container_mounts="$HOST_PROJECT_DIR:$CONTAINER_PROJECT_DIR,$VITALDB_HOST_ROOT:$VITALDB_CONTAINER_ROOT,$VITALDB_HOST_ROOT:$VITALDB_HOST_ROOT"
+container_mounts="$HOST_PROJECT_DIR:$CONTAINER_PROJECT_DIR,$VITALDB_HOST_ROOT:$VITALDB_CONTAINER_ROOT"
+if [[ "$VITALDB_HOST_ROOT" != "$VITALDB_CONTAINER_ROOT" ]]; then
+  container_mounts="$container_mounts,$VITALDB_HOST_ROOT:$VITALDB_HOST_ROOT"
+fi
 srun_out="$HOST_PROJECT_DIR/logs/slurm/v9A-seed42-tables-srun-${SLURM_JOB_ID:-nojob}.out"
 srun_err="$HOST_PROJECT_DIR/logs/slurm/v9A-seed42-tables-srun-${SLURM_JOB_ID:-nojob}.err"
 
@@ -111,7 +113,7 @@ if not torch.cuda.is_available():
     raise SystemExit("CUDA is not available in the table rebuild container")
 print("[container] cuda_device", torch.cuda.get_device_name(0))
 PY
-       bash run_v9A_checkpoint_all_tables.sh
+       bash "$PROJECT_DIR/scripts/evaluation/run_v9A_checkpoint_all_tables.sh"
      '
 
 echo "===================================================================="

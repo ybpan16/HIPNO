@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="${PINN_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="${PINN_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 
 PINN_PROJECT_DIR="$PROJECT_DIR" \
 PINN_CO_REBUILD_MATCHED_HR_LABELS="${PINN_CO_REBUILD_MATCHED_HR_LABELS:-1}" \
 PINN_CO_REUSE_CALIBRATION_OUTPUTS="${PINN_CO_REUSE_CALIBRATION_OUTPUTS:-1}" \
-  bash "$PROJECT_DIR/run_co_calibration_v9_seed42_abcde.sh"
+  bash "$PROJECT_DIR/scripts/evaluation/run_co_calibration_v9_seed42_abcde.sh"
 
 PINN_PROJECT_DIR="$PROJECT_DIR" \
 PINN_CO_REBUILD_MATCHED_HR_LABELS=0 \
 PINN_CO_REUSE_CALIBRATION_OUTPUTS="${PINN_CO_REUSE_CALIBRATION_OUTPUTS:-1}" \
-  bash "$PROJECT_DIR/run_co_calibration_v9_seed42_fg.sh"
+  bash "$PROJECT_DIR/scripts/evaluation/run_co_calibration_v9_seed42_fg.sh"
 
 PINN_PROJECT_DIR="$PROJECT_DIR" \
 PINN_CO_REBUILD_MATCHED_HR_LABELS=0 \
 PINN_CO_REUSE_CALIBRATION_OUTPUTS="${PINN_CO_REUSE_CALIBRATION_OUTPUTS:-1}" \
-  bash "$PROJECT_DIR/run_co_device_holdout_v9_seed42.sh"
+  bash "$PROJECT_DIR/scripts/evaluation/run_co_device_holdout_v9_seed42.sh"
