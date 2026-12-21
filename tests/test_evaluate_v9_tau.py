@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 import torch
 
-import evaluate_v9_tau as evaluation
-from dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
+from hipno.evaluation import evaluate_v9_tau as evaluation
+from hipno.data.dataset_vitaldb4 import MaterializedVitalDBWaveformDataset
 
 
 def test_direct_physics_mode_selects_both_branches_once() -> None:

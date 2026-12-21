@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from co_calibration import (
+from hipno.calibration.co_calibration import (
     BASE_FEATURES,
     CO_REF_COL,
     DEVICE_AWARE_MODELS,

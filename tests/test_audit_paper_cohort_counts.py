@@ -9,7 +9,7 @@ from unittest import mock
 
 import pandas as pd
 
-import audit_paper_cohort_counts as audit
+from hipno.reporting import audit_paper_cohort_counts as audit
 
 
 def _write_eval_split(root: Path, split: str, subject: int, source: str) -> None:
