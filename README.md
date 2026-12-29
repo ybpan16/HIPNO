@@ -5,7 +5,7 @@
 *UCLA*
 
 
-[![KDD 2027](https://img.shields.io/badge/KDD%202027-Accepted-0066CC)](https://doi.org/10.1145/3862868.3871656) [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/) [![PyTorch](https://img.shields.io/badge/pytorch-2.0+-red.svg)](https://pytorch.org/) 
+[![KDD 2027](https://img.shields.io/badge/KDD%202027-Accepted-0066CC)](https://doi.org/10.1145/3862868.3871656) [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/) [![PyTorch](https://img.shields.io/badge/pytorch-2.0+-red.svg)](https://pytorch.org/) [![arXiv Full Paper](https://img.shields.io/badge/arXiv-Full%20Paper-B31B1B)](https://arxiv.org/abs/2608.10011)
 
 
 ### Overview
